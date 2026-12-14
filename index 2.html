@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05080f">
+<title>觉醒系统 · 猎人体质养成</title>
+<style>
+:root{
+  --bg:#05080f;
+  --bg2:#070d18;
+  --panel:rgba(9,20,36,.78);
+  --panel2:rgba(12,26,46,.9);
+  --line:rgba(62,217,255,.30);
+  --line2:rgba(62,217,255,.14);
+  --cyan:#3ee0ff;
+  --blue:#4a7dff;
+  --violet:#8b7dff;
+  --gold:#ffcb5c;
+  --green:#3ee6a8;
+  --red:#ff5c7a;
+  --text:#d6e6f7;
+  --dim:#6d8bab;
+  --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --body:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  min-height:100dvh;
+  background:
+    radial-gradient(900px 600px at 12% -8%,rgba(62,217,255,.13),transparent 62%),
+    radial-gradient(800px 560px at 92% 4%,rgba(139,125,255,.13),transparent 60%),
+    radial-gradient(700px 500px at 50% 108%,rgba(62,230,168,.07),transparent 60%),
+    linear-gradient(180deg,#05080f,#070d18 42%,#04070d);
+  color:var(--text);font-family:var(--body);min-height:100vh;
+  padding:calc(18px + env(safe-area-inset-top)) 16px 60px;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(180deg,rgba(62,217,255,.035) 0 1px,transparent 1px 3px);
+  opacity:.55;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 50% 0,rgba(62,217,255,.06),transparent 55%);
+}
+
+
+
+
+/* ---------- 平台期保护 ---------- */
+.plateau{
+  margin-top:11px;padding:10px 12px;
+  border:1px solid rgba(255,203,92,.4);background:rgba(255,203,92,.07);
+  font-size:11px;line-height:1.7;color:#e0cd9e;
+}
+.plateau b{display:block;color:var(--gold);font-size:11.5px;margin-bottom:4px;letter-spacing:.06em}
+.plateau span{color:#c8b48a}
+
+/* ---------- 收藏馆 ---------- */
+.col-stat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.col-chip{
+  font-size:10.5px;padding:3px 9px;color:#8fb8d4;
+  border:1px solid rgba(62,217,255,.2);background:rgba(62,217,255,.05);
+}
+.col-chip b{color:var(--gold);font-family:var(--mono)}
+.col-list{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;padding-right:3px}
+.col-list::-webkit-scrollbar{width:3px}
+.col-list::-webkit-scrollbar-thumb{background:rgba(62,217,255,.28)}
+.col-item{
+  display:flex;gap:9px;padding:9px 11px;align-items:flex-start;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.022);
+  border-left-width:2px;
+}
+.col-item.t1{border-left-color:#c48e5c}
+.col-item.t2{border-left-color:#cfdcea}
+.col-item.t3{border-left-color:var(--gold);background:rgba(255,203,92,.045)}
+.col-item.t4{border-left-color:#b4a8ff;background:rgba(139,125,255,.06)}
+.col-ico{font-size:15px;line-height:1.3;flex:0 0 18px}
+.col-body{flex:1;min-width:0}
+.col-n{display:block;font-size:12px;color:#e0ecf7;line-height:1.5;font-weight:600}
+.col-item.t3 .col-n{color:var(--gold)}
+.col-item.t4 .col-n{color:#c0b6ff}
+.col-d{display:block;font-size:10px;color:var(--dim);line-height:1.5;margin-top:2px}
+.col-m{display:block;font-family:var(--mono);font-size:9px;color:rgba(109,139,171,.7);margin-top:3px;letter-spacing:.04em}
+
+/* ---------- 虚拟世界 ---------- */
+.world-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 11px;margin-bottom:9px;
+  background:rgba(255,203,92,.07);border:1px solid rgba(255,203,92,.24);
+  font-size:11px;color:#d8b978;
+}
+.world-head b{font-family:var(--mono);font-size:14px;color:var(--gold)}
+.world-cat{
+  background:rgba(255,255,255,.018);border:1px solid rgba(62,217,255,.1);
+  margin-bottom:6px;padding:9px 11px;
+}
+.world-cat summary{font-size:12px;color:#9fd8ee;font-weight:700;letter-spacing:.1em;cursor:pointer;list-style:none}
+.world-cat summary::-webkit-details-marker{display:none}
+.world-cat summary::before{content:"▸ ";color:var(--cyan)}
+.world-cat[open] summary::before{content:"▾ "}
+.world-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+@media(max-width:430px){.world-grid{grid-template-columns:1fr}}
+.world-item{
+  padding:9px 10px;border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.022);display:flex;flex-direction:column;gap:4px;
+}
+.world-item.owned{border-color:rgba(62,230,168,.34);background:rgba(62,230,168,.06)}
+.wi-top{display:flex;justify-content:space-between;align-items:center}
+.wi-ico{font-size:16px}
+.wi-tier{font-family:var(--mono);font-size:8.5px;color:var(--gold);letter-spacing:.06em}
+.world-item.owned .wi-tier{color:var(--green)}
+.wi-n{font-size:12px;color:#dbe9f5;font-weight:600;line-height:1.4}
+.world-item.owned .wi-n{color:#7fe3bd}
+.wi-d{font-size:10px;color:var(--dim);line-height:1.55;min-height:28px}
+.wi-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px}
+.wi-cost{font-family:var(--mono);font-size:10.5px;color:var(--gold)}
+.wi-owned{font-family:var(--mono);font-size:10.5px;color:var(--green)}
+.wi-buy{
+  padding:4px 11px;font-size:10.5px;cursor:pointer;font-family:var(--body);
+  border:1px solid rgba(62,217,255,.4);background:rgba(62,217,255,.12);
+  color:var(--cyan);transition:.16s;
+}
+.wi-buy:not(.off):hover{background:var(--cyan);color:#03121c}
+.wi-buy.off{opacity:.4;cursor:not-allowed;border-color:rgba(255,255,255,.12);color:var(--dim);background:none;font-size:9.5px;padding:4px 7px}
+
+/* ---------- 参考食物 ---------- */
+.ref-row{
+  display:flex;align-items:center;gap:9px;padding:9px 11px;margin-bottom:5px;
+  border:1px solid rgba(62,217,255,.13);background:rgba(255,255,255,.022);
+  cursor:pointer;transition:.16s;
+}
+.ref-row:active{background:rgba(62,217,255,.16);border-color:var(--cyan);transform:scale(.99)}
+.ref-row:hover{background:rgba(62,217,255,.075);border-color:rgba(62,217,255,.34)}
+.ref-idx{
+  width:17px;height:17px;flex:0 0 17px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:9.5px;color:var(--cyan);
+  border:1px solid rgba(62,217,255,.34);background:rgba(62,217,255,.09);
+}
+.ref-name{flex:1;font-size:12.5px;line-height:1.55;color:#c8dced}
+.ref-kcal{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+
+@media(max-width:820px){
+  .ref-row{padding:12px 12px;gap:10px}
+  .ref-name{font-size:13px}
+  .ref-idx{width:20px;height:20px;flex:0 0 20px;font-size:10.5px}
+  .ref-kcal{font-size:10.5px}
+}
+
+/* ---------- 开屏加载动画 ---------- */
+.boot{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(circle at 50% 40%,#08182c,#03060c 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;transition:opacity .55s ease,visibility .55s;
+}
+.boot.hide{opacity:0;visibility:hidden;pointer-events:none}
+.boot-rune{
+  width:112px;height:112px;position:relative;margin-bottom:30px;
+  display:grid;place-items:center;
+}
+.boot-rune .ring{
+  position:absolute;inset:0;border:1px solid rgba(62,217,255,.28);
+  border-radius:50%;animation:spin 3.4s linear infinite;
+}
+.boot-rune .ring:nth-child(2){
+  inset:11px;border-color:rgba(139,125,255,.34);
+  animation:spin 2.4s linear infinite reverse;
+  border-style:dashed;
+}
+.boot-rune .ring:nth-child(3){
+  inset:23px;border-color:rgba(62,217,255,.55);
+  animation:spin 1.7s linear infinite;
+  border-top-color:transparent;border-right-color:transparent;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.boot-rune .core{
+  width:46px;height:46px;display:grid;place-items:center;font-size:20px;
+  background:radial-gradient(circle,rgba(62,217,255,.42),rgba(8,20,38,.9));
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  animation:corePulse 1.5s ease-in-out infinite;
+}
+@keyframes corePulse{
+  0%,100%{transform:scale(1);filter:brightness(1)}
+  50%{transform:scale(1.13);filter:brightness(1.55)}
+}
+.boot-title{
+  font-size:20px;font-weight:800;letter-spacing:.42em;color:#dff3ff;
+  text-indent:.42em;margin-bottom:9px;
+  text-shadow:0 0 22px rgba(62,217,255,.85),0 0 48px rgba(62,217,255,.4);
+  animation:titleIn .9s ease-out;
+}
+@keyframes titleIn{
+  from{opacity:0;letter-spacing:.9em;filter:blur(7px)}
+  to{opacity:1;letter-spacing:.42em;filter:blur(0)}
+}
+.boot-sub{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;
+  color:rgba(109,139,171,.9);margin-bottom:34px;
+}
+.boot-bar{
+  width:min(216px,62vw);height:2px;background:rgba(255,255,255,.07);
+  overflow:hidden;margin-bottom:13px;
+}
+.boot-bar i{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--blue),var(--cyan),#fff);
+  box-shadow:0 0 14px var(--cyan);
+  animation:bootLoad 1.85s cubic-bezier(.3,.9,.3,1) forwards;
+}
+@keyframes bootLoad{0%{width:0}62%{width:74%}100%{width:100%}}
+.boot-txt{
+  font-family:var(--mono);font-size:10px;color:rgba(62,217,255,.72);
+  letter-spacing:.15em;min-height:15px;
+}
+.boot-lines{
+  position:absolute;bottom:44px;left:0;right:0;text-align:center;
+  font-family:var(--mono);font-size:8.5px;line-height:1.9;
+  color:rgba(62,217,255,.24);letter-spacing:.16em;
+}
+
+/* ---------- 顶栏（吸顶） ---------- */
+.topbar{
+  position:sticky;top:0;z-index:70;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:linear-gradient(90deg,rgba(8,20,38,.96),rgba(6,14,26,.93) 45%,rgba(12,22,44,.96));
+  margin:0 0 12px;padding:13px 16px;
+}
+.topbar::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(62,217,255,.5),transparent);
+}
+
+/* HUD 不吸顶，只顶栏吸顶，避免两层重叠 */
+.hud{position:relative;z-index:1;}
+
+/* ---------- 底部导航（移动端） ---------- */
+.bnav{
+  display:none;position:fixed;left:0;right:0;bottom:0;z-index:80;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(6,12,22,.93),rgba(4,8,15,.99));
+  border-top:1px solid rgba(62,217,255,.22);
+  backdrop-filter:blur(14px);
+}
+.bnav-in{display:flex;justify-content:space-around;align-items:stretch;max-width:560px;margin:0 auto}
+.bnav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 2px;cursor:pointer;border:0;background:none;
+  color:var(--dim);font-family:var(--body);font-size:9.5px;letter-spacing:.06em;
+  transition:.18s;position:relative;
+}
+.bnav-btn .ic{font-size:17px;line-height:1.1;filter:grayscale(.65);opacity:.7;transition:.18s}
+.bnav-btn.on{color:var(--cyan)}
+.bnav-btn.on .ic{filter:none;opacity:1;transform:translateY(-1px)}
+.bnav-btn.on::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:2px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.bnav-btn .dot{
+  position:absolute;top:3px;right:calc(50% - 16px);width:6px;height:6px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 8px var(--gold);display:none;
+}
+.bnav-btn.alert .dot{display:block}
+
+/* ---------- 对话 ---------- */
+.chatbox{
+  display:flex;flex-direction:column;gap:9px;
+  max-height:430px;overflow-y:auto;padding:4px 2px 4px 0;margin-bottom:10px;
+}
+.chatbox::-webkit-scrollbar{width:3px}
+.chatbox::-webkit-scrollbar-thumb{background:rgba(62,217,255,.28)}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:msgin .3s ease-out}
+@keyframes msgin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.msg.me{flex-direction:row-reverse}
+.msg .ava{
+  width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;font-size:12px;
+  border:1px solid rgba(62,217,255,.35);
+  background:radial-gradient(circle at 50% 30%,rgba(62,217,255,.3),rgba(8,18,32,.9));
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.msg.me .ava{border-color:rgba(255,203,92,.4);
+  background:radial-gradient(circle at 50% 30%,rgba(255,203,92,.28),rgba(24,18,6,.9))}
+.bub{
+  max-width:82%;padding:8px 12px;font-size:12.5px;line-height:1.75;
+  border:1px solid rgba(62,217,255,.18);background:rgba(62,217,255,.055);
+  color:#c8dced;white-space:pre-wrap;word-break:break-word;
+}
+.msg.me .bub{
+  border-color:rgba(255,203,92,.24);background:rgba(255,203,92,.075);color:#e6d6b4;
+}
+.bub b{color:var(--cyan)}
+.msg.me .bub b{color:var(--gold)}
+.chat-in-row{display:flex;gap:7px;align-items:flex-end}
+.chat-in{
+  flex:1;padding:9px 12px;font-size:12.5px;font-family:var(--body);line-height:1.6;
+  background:rgba(62,217,255,.05);border:1px solid var(--line2);color:#fff;outline:none;
+  resize:none;min-height:38px;max-height:100px;
+}
+.chat-in:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(62,217,255,.12)}
+.chat-send{
+  width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;cursor:pointer;
+  border:1px solid transparent;color:#03121c;font-size:15px;
+  background:linear-gradient(135deg,var(--cyan),var(--blue));
+}
+.chat-send:active{transform:scale(.94)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{
+  padding:4px 10px;font-size:10.5px;cursor:pointer;letter-spacing:.03em;
+  border:1px solid rgba(62,217,255,.22);color:#8fb8d4;background:rgba(62,217,255,.045);
+  transition:.16s;
+}
+.chip:active{background:rgba(62,217,255,.18);color:var(--cyan)}
+
+/* ---------- 礼包 ---------- */
+.gift-card{
+  border:1px solid rgba(255,203,92,.45);padding:15px;
+  background:linear-gradient(150deg,rgba(255,203,92,.13),rgba(20,14,4,.9));
+  position:relative;overflow:hidden;text-align:center;
+}
+.gift-card::after{
+  content:"";position:absolute;inset:-50%;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,203,92,.22) 50%,transparent 58%);
+  animation:sweep 3.2s infinite;
+}
+@keyframes sweep{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.gift-card h4{margin:0 0 8px;font-size:15px;color:var(--gold);letter-spacing:.14em;position:relative;z-index:2}
+.gift-list{text-align:left;position:relative;z-index:2;margin:10px 0}
+.gift-item{
+  display:flex;gap:9px;padding:7px 0;font-size:12px;color:#e0cd9e;
+  border-bottom:1px dashed rgba(255,203,92,.18);
+}
+.gift-item:last-child{border-bottom:0}
+.gift-item .gi-ic{font-size:15px}
+.gift-item b{color:var(--gold);font-weight:600}
+.gift-item span{color:#a8956c;font-size:10.5px;display:block;line-height:1.5;margin-top:1px}
+
+/* ---------- 背包 ---------- */
+.inv{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+.inv-item{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;
+  border:1px solid rgba(255,203,92,.22);background:rgba(255,203,92,.05);
+}
+.inv-item .ii-ic{font-size:15px}
+.inv-item .ii-body{flex:1;min-width:0}
+.inv-item .ii-n{font-size:11.5px;color:#e0cd9e;font-weight:600}
+.inv-item .ii-d{font-size:10px;color:#a8956c;line-height:1.45;margin-top:1px}
+.inv-item .ii-use{
+  padding:4px 9px;font-size:10.5px;cursor:pointer;flex:0 0 auto;
+  border:1px solid rgba(255,203,92,.4);background:rgba(255,203,92,.1);color:var(--gold);
+}
+.inv-item .ii-use:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- 移动端适配 ---------- */
+@media(max-width:820px){
+  body{padding:calc(10px + env(safe-area-inset-top)) 10px calc(78px + env(safe-area-inset-bottom))}
+  .bnav{display:block}
+  .grid{grid-template-columns:1fr;gap:10px}
+  .wrap{max-width:100%}
+
+  /* 顶部栏压缩（吸顶时不占太多高度） */
+  .topbar{padding:9px 12px;margin-bottom:7px}
+  .tb-row{gap:9px}
+  .title{font-size:15px;letter-spacing:.1em}
+  .subtitle{font-size:9px;letter-spacing:.1em}
+  .sys-badge{font-size:8px;padding:3px 6px;letter-spacing:.18em}
+  .clock{font-size:10px}
+  .clock b{font-size:13px}
+
+  /* HUD 两列紧凑 */
+  .hud{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+  .hud-item{padding:9px 11px}
+  .hud-lbl{font-size:8.5px;letter-spacing:.14em;margin-bottom:2px}
+  .hud-val{font-size:21px}
+  .hud-unit{font-size:10px}
+  .hud-sub{font-size:9px;margin-top:3px}
+
+  /* 面板紧凑 */
+  .panel{padding:11px 12px}
+  .p-head{margin-bottom:9px}
+  .p-head h2{font-size:11px}
+  .p-head .tag{font-size:9px}
+
+  /* 属性条更易点 */
+  .attr{padding:8px 0}
+  .attr-name{font-size:11.5px;width:46px;flex:0 0 46px}
+  .plus{width:24px;height:24px;flex:0 0 24px;font-size:14px}
+
+  /* 任务更大更好点 */
+  .task{padding:14px 12px;gap:12px}
+  .t-name{font-size:13px;line-height:1.5}
+  .t-pts{font-size:12px}
+  .task .box{width:20px;height:20px;flex:0 0 20px}
+  .task .box::after{inset:3px}
+
+  /* 宝箱两列 */
+  .chests{grid-template-columns:1fr 1fr;gap:7px}
+  .chest{padding:10px 7px}
+
+  /* 成就两列紧凑 */
+  .ach-grid{max-height:none;grid-template-columns:1fr 1fr}
+
+  /* 按钮适配手指 */
+  .btn{padding:10px 15px;font-size:12px}
+  .btn.mini{padding:8px 11px;font-size:11.5px}
+
+  /* 弹窗全宽 */
+  .mask{padding:12px;align-items:flex-end}
+  .modal{
+    width:100%;max-height:86vh;overflow-y:auto;padding:18px 16px;
+    clip-path:none;background:#0a1424;
+    overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    box-shadow:0 -8px 40px rgba(0,0,0,.8);
+  }
+  .mask{align-items:flex-end;background:rgba(2,6,12,.94)}
+  .modal .big{font-size:26px}
+  .modal input,.modal textarea{font-size:16px !important;padding:13px 14px} /* 防 iOS 缩放 */
+  #wInput{font-size:22px !important;font-family:var(--mono);text-align:center;letter-spacing:2px}
+
+  /* 对话区 */
+  .chatbox{max-height:min(52dvh,420px)}
+  .bub{font-size:13.5px;max-width:88%;line-height:1.8;padding:10px 13px}
+  .chat-in{font-size:16px !important;min-height:44px;padding:11px 13px}
+  .chat-send{width:44px;height:44px;flex:0 0 44px;font-size:17px}
+  .chip{padding:7px 12px;font-size:11.5px}
+  .msg .ava{width:28px;height:28px;flex:0 0 28px;font-size:13px}
+
+  /* 图表小一点 */
+  #chart{height:100px}
+
+  /* 页脚 */
+  .footnote{font-size:9.5px;margin-top:12px}
+
+  /* 标签可横向滚动 */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto}
+
+  /* 移动端视图切换 */
+  body[data-mv] .panel[data-view]{display:none}
+  body[data-mv="status"] .panel[data-view="status"],
+  body[data-mv="quest"]  .panel[data-view="quest"],
+  body[data-mv="diet"]   .panel[data-view="diet"],
+  body[data-mv="chest"]  .panel[data-view="chest"],
+  body[data-mv="chat"]   .panel[data-view="chat"]{display:block}
+  body[data-mv] .col{display:contents}
+}
+
+@media(max-width:380px){
+  .hud{grid-template-columns:1fr 1fr}
+  .hud-val{font-size:19px}
+  .ach-grid{grid-template-columns:1fr}
+  .chests{grid-template-columns:1fr 1fr}
+}
+
+
+@media(max-width:820px){
+  .hud-item:nth-child(3){display:none}  /* 手机端隐藏"已减重"，状态页里已有 */
+}
+
+/* 桌面端隐藏底部导航与视图切换 */
+@media(min-width:821px){
+  .bnav{display:none}
+  body[data-mv] .panel[data-view]{display:block}
+}
+.wrap{position:relative;z-index:2;max-width:1400px;margin:0 auto}
+
+/* ---------- 顶部 ---------- */
+.topbar{
+  position:relative;padding:16px 20px;margin-bottom:0;
+  background:linear-gradient(90deg,rgba(62,217,255,.10),rgba(74,125,255,.04) 45%,rgba(139,125,255,.10));
+  border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+}
+.topbar::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--cyan),var(--blue));box-shadow:0 0 14px var(--cyan);
+}
+.tb-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sys-badge{
+  font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--cyan);
+  border:1px solid var(--line);padding:4px 9px;background:rgba(62,217,255,.08);
+}
+.title{font-size:19px;font-weight:800;letter-spacing:.14em;
+  background:linear-gradient(90deg,#fff,var(--cyan) 55%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.subtitle{font-size:11px;color:var(--dim);letter-spacing:.16em;font-family:var(--mono)}
+.spacer{flex:1}
+.clock{font-family:var(--mono);font-size:12px;color:var(--dim);text-align:right;line-height:1.6}
+.clock b{color:var(--cyan);font-size:15px;letter-spacing:.06em}
+
+/* ---------- 布局 ---------- */
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 340px;gap:14px;align-items:start}
+@media(max-width:1180px){.grid{grid-template-columns:1fr;}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---------- 面板 ---------- */
+.panel{
+  position:relative;background:var(--panel);
+  border:1px solid var(--line2);
+  backdrop-filter:blur(9px);
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  padding:14px 15px;
+  box-shadow:0 0 0 1px rgba(62,217,255,.04) inset,0 12px 34px -20px rgba(62,217,255,.5);
+}
+.panel::before,.panel::after{
+  content:"";position:absolute;width:9px;height:9px;border:1px solid var(--cyan);opacity:.55;
+}
+.panel::before{left:5px;top:5px;border-right:0;border-bottom:0}
+.panel::after{right:5px;bottom:5px;border-left:0;border-top:0}
+.p-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.p-head i{width:3px;height:13px;background:var(--cyan);box-shadow:0 0 9px var(--cyan);display:block}
+.p-head h2{margin:0;font-size:12px;letter-spacing:.2em;color:#9fd8ee;font-weight:700;font-family:var(--mono)}
+.p-head .tag{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em}
+
+/* ---------- 角色卡 ---------- */
+.hero-top{display:flex;gap:12px;align-items:center}
+.avatar{
+  width:62px;height:62px;flex:0 0 62px;display:grid;place-items:center;
+  border:1px solid var(--line);position:relative;
+  background:radial-gradient(circle at 50% 30%,rgba(62,217,255,.28),rgba(10,20,40,.9));
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+}
+.avatar span{font-size:22px}
+.avatar::after{content:"";position:absolute;inset:0;border:1px solid rgba(62,217,255,.25);
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+.hero-name{font-size:17px;font-weight:800;letter-spacing:.08em}
+.hero-rank{font-family:var(--mono);font-size:10.5px;color:var(--gold);letter-spacing:.14em;margin-top:3px}
+.lvbar{display:flex;align-items:center;gap:10px;margin-top:12px}
+.lv{font-family:var(--mono);font-size:12px;color:var(--cyan);border:1px solid var(--line);padding:3px 9px;letter-spacing:.1em;background:rgba(62,217,255,.07)}
+.bar{flex:1;height:7px;background:rgba(255,255,255,.06);position:relative;overflow:hidden;border:1px solid rgba(62,217,255,.16)}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--blue),var(--cyan));
+  box-shadow:0 0 12px var(--cyan);transition:width .6s cubic-bezier(.2,.9,.2,1)}
+.bar.gold>i{background:linear-gradient(90deg,#c98b18,var(--gold));box-shadow:0 0 12px var(--gold)}
+.bar.green>i{background:linear-gradient(90deg,#14856a,var(--green));box-shadow:0 0 12px var(--green)}
+.bar-txt{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
+
+/* ---------- 体重 ---------- */
+.wrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:13px}
+.wlabel{font-size:11px;color:var(--dim);letter-spacing:.1em}
+.wval{font-family:var(--mono);font-size:26px;font-weight:700;color:#fff;letter-spacing:.02em}
+.wval small{font-size:11px;color:var(--dim);margin-left:3px;font-weight:400}
+.wsub{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:2px;line-height:1.5}
+.delta-up{color:var(--red)}.delta-down{color:var(--green)}
+canvas{width:100%;display:block;margin-top:10px}
+
+/* ---------- 属性 ---------- */
+.attr{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(62,217,255,.09)}
+.attr:last-child{border-bottom:0}
+.attr-name{font-size:12px;color:#a9c6dd;width:52px;flex:0 0 52px;letter-spacing:.06em}
+.attr-bar{flex:1;height:6px;background:rgba(255,255,255,.05);position:relative;overflow:hidden}
+.attr-bar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(74,125,255,.7),var(--cyan));transition:width .5s}
+.attr-val{font-family:var(--mono);font-size:12px;color:#fff;width:30px;text-align:right}
+.attr-val em{font-style:normal;color:var(--dim);font-size:9px}
+.plus{
+  width:18px;height:18px;flex:0 0 18px;display:grid;place-items:center;cursor:pointer;
+  border:1px solid var(--line);color:var(--cyan);font-size:12px;line-height:1;background:rgba(62,217,255,.07);
+  transition:.18s;font-family:var(--mono)
+}
+.plus:hover{background:var(--cyan);color:#03121c;box-shadow:0 0 12px var(--cyan)}
+.plus.off{opacity:.22;cursor:not-allowed;box-shadow:none;background:none}
+.ptpool{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding:8px 10px;
+  background:rgba(62,217,255,.06);border:1px solid var(--line2)}
+.ptpool span{font-size:11px;color:#9fd8ee;letter-spacing:.1em}
+.ptpool b{font-family:var(--mono);font-size:15px;color:var(--cyan)}
+
+/* ---------- 资产 ---------- */
+.assets{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.asset{background:rgba(62,217,255,.05);border:1px solid var(--line2);padding:9px 10px;position:relative;overflow:hidden}
+.asset i.lbl{font-style:normal;font-size:10px;color:var(--dim);letter-spacing:.1em;display:block}
+.asset b{font-family:var(--mono);font-size:15px;color:#fff;display:block;margin-top:3px;letter-spacing:.02em}
+.asset.gold{border-color:rgba(255,203,92,.24);background:rgba(255,203,92,.06)}
+.asset.gold b{color:var(--gold)}
+
+/* ---------- 任务 ---------- */
+.tasks{display:flex;flex-direction:column;gap:6px}
+.task{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;cursor:pointer;
+  background:rgba(255,255,255,.022);border:1px solid rgba(62,217,255,.10);
+  transition:.18s;position:relative;overflow:hidden
+}
+.task:hover{background:rgba(62,217,255,.075);border-color:var(--line)}
+.task .box{
+  width:15px;height:15px;flex:0 0 15px;border:1px solid rgba(62,217,255,.45);position:relative;transition:.2s
+}
+.task .box::after{
+  content:"";position:absolute;inset:2px;background:var(--cyan);opacity:0;transform:scale(.4);transition:.2s;
+  box-shadow:0 0 10px var(--cyan)
+}
+.task.on{border-color:rgba(62,230,168,.4);background:rgba(62,230,168,.075)}
+.task.on .box{border-color:var(--green)}
+.task.on .box::after{opacity:1;transform:scale(1);background:var(--green);box-shadow:0 0 10px var(--green)}
+.task.on .t-name{color:#7fe3bd;text-decoration:line-through;text-decoration-color:rgba(62,230,168,.5)}
+.t-name{font-size:12.5px;flex:1;letter-spacing:.02em}
+.t-pts{font-family:var(--mono);font-size:11px;color:var(--gold)}
+.task.on .t-pts{color:#2f9e77}
+.task-bonus{margin-top:9px;padding:8px 11px;border:1px dashed rgba(255,203,92,.34);background:rgba(255,203,92,.05);
+  font-size:11px;color:#e8c98a;display:flex;justify-content:space-between;align-items:center}
+.task-bonus b{font-family:var(--mono);color:var(--gold)}
+
+/* ---------- 饮食 ---------- */
+.tabs{display:flex;gap:6px;margin-bottom:11px;flex-wrap:wrap}
+.tab{
+  padding:5px 12px;font-size:11.5px;cursor:pointer;letter-spacing:.06em;
+  border:1px solid rgba(62,217,255,.16);color:var(--dim);background:rgba(255,255,255,.02);transition:.18s
+}
+.tab.on{color:#04121c;background:linear-gradient(90deg,var(--cyan),#7fe9ff);border-color:transparent;font-weight:700;
+  box-shadow:0 0 16px -4px var(--cyan)}
+.meal{border-left:2px solid rgba(62,217,255,.3);padding:2px 0 2px 12px;margin-bottom:13px}
+.meal h3{margin:0 0 5px;font-size:12.5px;letter-spacing:.1em;color:#9fd8ee;display:flex;gap:8px;align-items:baseline}
+.meal h3 b{font-family:var(--mono);font-size:10.5px;color:var(--gold);font-weight:400}
+.meal .desc{font-size:12.5px;line-height:1.75;color:#c3d7e8}
+.meal .kw{margin-top:6px;font-size:11px;color:var(--dim);line-height:1.7}
+.meal .kw b{color:var(--cyan);font-weight:600}
+.pill{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;border:1px solid var(--line);
+  color:var(--cyan);margin-right:4px;margin-top:3px;background:rgba(62,217,255,.05)}
+.warnbox{border:1px solid rgba(255,92,122,.28);background:rgba(255,92,122,.06);padding:10px 12px;font-size:11.5px;
+  line-height:1.8;color:#f0b8c4;margin-top:4px}
+.warnbox b{color:#ff8ba0}
+
+/* ---------- 宝箱 ---------- */
+.chests{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.chest{
+  position:relative;padding:11px 9px;text-align:center;cursor:pointer;transition:.2s;
+  border:1px solid var(--line2);background:rgba(255,255,255,.02);overflow:hidden
+}
+.chest:hover{transform:translateY(-2px)}
+.chest .ico{font-size:22px;display:block;line-height:1.2;filter:saturate(.85)}
+.chest .nm{font-size:11.5px;letter-spacing:.1em;margin-top:5px;display:block}
+.chest .cost{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:3px;display:block}
+.chest.bronze{border-color:rgba(196,142,92,.34)}
+.chest.bronze .nm{color:#d8a979}
+.chest.silver{border-color:rgba(198,214,232,.34)}
+.chest.silver .nm{color:#cfdcea}
+.chest.gold{border-color:rgba(255,203,92,.4);background:rgba(255,203,92,.055)}
+.chest.gold .nm{color:var(--gold)}
+.chest.diamond{border-color:rgba(139,125,255,.45);background:rgba(139,125,255,.07)}
+.chest.diamond .nm{color:#b4a8ff}
+.chest.ready{animation:ready 1.9s infinite}
+@keyframes ready{0%,100%{box-shadow:0 0 0 0 rgba(62,217,255,.5)}50%{box-shadow:0 0 22px 3px rgba(62,217,255,.34)}}
+.chest.locked{opacity:.36;cursor:not-allowed}
+.chest.locked:hover{transform:none}
+
+/* ---------- 日志 ---------- */
+.logs{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:3px}
+.logs::-webkit-scrollbar{width:3px}
+.logs::-webkit-scrollbar-thumb{background:rgba(62,217,255,.3)}
+.log{font-size:11.5px;line-height:1.6;padding:6px 8px;border-left:2px solid rgba(62,217,255,.24);
+  background:rgba(255,255,255,.022);color:#a9c0d6}
+.log b{color:var(--cyan);font-family:var(--mono);font-size:10px;letter-spacing:.06em;margin-right:6px}
+.log.gold{border-left-color:var(--gold);background:rgba(255,203,92,.05);color:#e6cf9b}
+.log.gold b{color:var(--gold)}
+.log.green{border-left-color:var(--green);background:rgba(62,230,168,.05);color:#8fe0c1}
+.log.green b{color:var(--green)}
+.log.sys{border-left-color:var(--violet)}
+.log.sys b{color:#b4a8ff}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:8px 15px;font-size:12px;letter-spacing:.1em;cursor:pointer;font-family:var(--body);
+  border:1px solid var(--line);color:var(--cyan);background:rgba(62,217,255,.08);transition:.2s;font-weight:600
+}
+.btn:hover{background:rgba(62,217,255,.2);box-shadow:0 0 16px -3px var(--cyan)}
+.btn.primary{background:linear-gradient(90deg,rgba(62,217,255,.9),rgba(74,125,255,.9));color:#03121c;border-color:transparent}
+.btn.primary:hover{box-shadow:0 0 22px -2px var(--cyan)}
+.btn.mini{padding:5px 10px;font-size:11px}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;background:rgba(2,6,12,.86);backdrop-filter:blur(6px);z-index:99;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex;animation:fade .25s}
+.mask{overscroll-behavior:contain}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  width:min(520px,100%);background:linear-gradient(180deg,rgba(12,26,46,.98),rgba(7,14,26,.99));
+  border:1px solid var(--line);padding:22px;position:relative;
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  box-shadow:0 0 60px -18px var(--cyan);animation:pop .3s cubic-bezier(.2,.9,.3,1.2)
+}
+@keyframes pop{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h3{margin:0 0 14px;font-size:14px;letter-spacing:.16em;color:var(--cyan);font-family:var(--mono)}
+.modal p{margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#b9cee0}
+.modal .big{font-size:30px;font-weight:800;color:#fff;letter-spacing:.04em;text-align:center;margin:16px 0}
+.modal input,.modal textarea{
+  width:100%;padding:10px 12px;font-size:13px;font-family:var(--mono);
+  background:rgba(62,217,255,.06);border:1px solid var(--line);color:#fff;outline:none;margin-bottom:12px
+}
+.modal input:focus,.modal textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(62,217,255,.14)}
+.modal textarea{resize:vertical;min-height:74px;font-family:var(--body)}
+.loot{text-align:center;padding:14px 0 6px}
+.loot .rarity{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;margin-bottom:10px}
+.loot .item{font-size:19px;font-weight:800;letter-spacing:.05em;line-height:1.5}
+.loot .note{font-size:11.5px;color:var(--dim);margin-top:9px;line-height:1.7}
+.flash{position:fixed;inset:0;z-index:120;pointer-events:none;background:radial-gradient(circle at 50% 45%,#fff,transparent 45%);
+  opacity:0;animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(14px);z-index:150;
+  padding:11px 22px;font-size:12.5px;letter-spacing:.06em;
+  background:rgba(8,18,32,.97);border:1px solid var(--line);color:var(--cyan);
+  box-shadow:0 0 30px -8px var(--cyan);opacity:0;transition:.3s;pointer-events:none;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 待办/规则 ---------- */
+.rules{font-size:12px;line-height:1.85;color:#b9cee0}
+.rules li{margin-bottom:5px}
+.rules code{font-family:var(--mono);color:var(--gold);font-size:11.5px;background:rgba(255,203,92,.08);padding:1px 5px}
+details{background:rgba(255,255,255,.02);border:1px solid var(--line2);padding:9px 12px;margin-bottom:7px}
+details summary{cursor:pointer;font-size:12px;color:#9fd8ee;letter-spacing:.08em;list-style:none;font-weight:600}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸ ";color:var(--cyan)}
+details[open] summary::before{content:"▾ "}
+details p{font-size:11.5px;color:#a9c0d6;line-height:1.8;margin:8px 0 0}
+.footnote{font-size:10.5px;color:var(--dim);line-height:1.8;margin-top:14px;text-align:center;letter-spacing:.04em}
+.hr{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:13px 0}
+.mini-note{font-size:10.5px;color:var(--dim);line-height:1.7;margin-top:8px}
+
+/* ---------- 顶部 HUD ---------- */
+.hud{
+  display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr;gap:12px;
+  margin-bottom:16px;
+}
+@media(max-width:900px){.hud{grid-template-columns:1fr 1fr}}
+.hud-item{
+  position:relative;padding:13px 18px;
+  background:linear-gradient(135deg,rgba(62,217,255,.09),rgba(12,26,46,.85));
+  border:1px solid var(--line);
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  overflow:hidden;
+}
+.hud-item::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.hud-item.gold{
+  background:linear-gradient(135deg,rgba(255,203,92,.14),rgba(30,20,6,.8));
+  border-color:rgba(255,203,92,.42);
+}
+.hud-item.gold::before{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hud-lbl{
+  display:block;font-size:10.5px;letter-spacing:.22em;color:var(--dim);
+  font-family:var(--mono);margin-bottom:4px;
+}
+.hud-item.gold .hud-lbl{color:#d8b978}
+.hud-val{
+  font-family:var(--mono);font-size:30px;font-weight:700;color:#fff;
+  letter-spacing:.01em;line-height:1.1;display:inline-block;
+}
+.hud-item.gold .hud-val{
+  color:var(--gold);text-shadow:0 0 22px rgba(255,203,92,.55);
+}
+.hud-unit{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:4px}
+.hud-sub{display:block;font-size:10.5px;color:var(--dim);margin-top:5px;font-family:var(--mono)}
+
+/* ---------- 成就 ---------- */
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:340px;overflow-y:auto;padding-right:3px}
+.ach-grid::-webkit-scrollbar{width:3px}
+.ach-grid::-webkit-scrollbar-thumb{background:rgba(62,217,255,.28)}
+@media(max-width:480px){.ach-grid{grid-template-columns:1fr}}
+.ach{
+  display:flex;gap:7px;align-items:flex-start;padding:6px 8px;
+  border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);
+  transition:.2s;
+}
+.ach .a-ico{font-size:14px;line-height:1.2;filter:grayscale(1);opacity:.35;flex:0 0 18px}
+.ach .a-body{flex:1;min-width:0}
+.ach .a-name{font-size:10.8px;color:var(--dim);letter-spacing:.04em;font-weight:600}
+.ach .a-desc{font-size:9.5px;color:rgba(109,139,171,.7);line-height:1.45;margin-top:1px}
+.ach .a-reward{font-family:var(--mono);font-size:9.5px;color:rgba(255,203,92,.45);margin-top:1px}
+.ach.on{
+  border-color:rgba(255,203,92,.36);background:rgba(255,203,92,.07);
+}
+.ach.on .a-ico{filter:none;opacity:1}
+.ach.on .a-name{color:var(--gold)}
+.ach.on .a-desc{color:#c8b48a}
+.ach.on .a-reward{color:var(--gold)}
+.ach-sum{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:8px 11px;margin-bottom:10px;
+  background:rgba(255,203,92,.06);border:1px solid rgba(255,203,92,.22);
+  font-size:11px;color:#d8b978;
+}
+.ach-sum b{font-family:var(--mono);font-size:14px;color:var(--gold)}
+
+/* ---------- 饮食记录 ---------- */
+.diet-dir{border-left:2px solid rgba(62,217,255,.28);padding-left:11px;margin-bottom:11px}
+.diet-dir h3{margin:0 0 4px;font-size:12px;color:#9fd8ee;letter-spacing:.08em}
+.diet-dir .dk{font-size:12.5px;line-height:1.8;color:#c3d7e8}
+.diet-dir .dex{font-size:11px;color:var(--dim);line-height:1.7;margin-top:3px}
+.diet-dir .dex code{
+  font-family:var(--mono);font-size:10.5px;color:var(--cyan);
+  background:rgba(62,217,255,.07);padding:1px 5px;margin-right:4px;
+}
+textarea.diet-in{
+  width:100%;min-height:60px;resize:vertical;padding:9px 11px;
+  font-family:var(--body);font-size:12.5px;line-height:1.7;
+  background:rgba(62,217,255,.05);border:1px solid var(--line2);color:#fff;outline:none;
+}
+textarea.diet-in:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(62,217,255,.12)}
+.diet-hist{font-size:11px;line-height:1.75;color:#9fb8ce;margin-top:9px;
+  padding-left:9px;border-left:2px solid rgba(62,217,255,.16)}
+.diet-hist b{color:var(--cyan);font-family:var(--mono);font-size:10px;margin-right:5px}
+</style>
+</head>
+<body>
+<div class="boot" id="boot">
+  <div class="boot-rune">
+    <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+    <span class="core">◈</span>
+  </div>
+  <div class="boot-title">觉 醒 系 统</div>
+  <div class="boot-sub">AWAKENED SYSTEM</div>
+  <div class="boot-bar"><i></i></div>
+  <div class="boot-txt" id="bootTxt">正在建立连接…</div>
+  <div class="boot-lines" id="bootLines"></div>
+</div>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="tb-row">
+      <span class="sys-badge">SYSTEM ONLINE</span>
+      <div>
+        <div class="title">觉 醒 系 统</div>
+        <div class="subtitle">AWAKENED SYSTEM · 猎人体质养成计划 v1.2</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="clock">
+        <div><b id="cdDays">--</b> 天 · 距离回家日</div>
+        <div id="cdSub">2027-01-23</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-item gold">
+      <span class="hud-lbl">显化账户 · MANIFEST</span>
+      <span class="hud-val" id="hudCash">0</span><span class="hud-unit">亿元</span>
+      <span class="hud-sub" id="hudCashSub">已显化 ￥0 ／ 每斤 ¥1 亿</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-lbl">可用积分 · POINTS</span>
+      <span class="hud-val" id="hudPts">0</span><span class="hud-unit">分</span>
+      <span class="hud-sub" id="hudPtsSub">累计 · 0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-lbl">已减重 · LOST</span>
+      <span class="hud-val" id="hudLost">0</span><span class="hud-unit">斤</span>
+      <span class="hud-sub" id="hudLostSub">0.0 kg ／ 共 29.4 斤</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-lbl">连胜 · STREAK</span>
+      <span class="hud-val" id="hudStreak">0</span><span class="hud-unit">天</span>
+      <span class="hud-sub" id="hudStreakSub">最佳 · 0 天</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- ============ 左列 ============ -->
+    <div class="col">
+
+      <div class="panel" data-view="status">
+        <div class="p-head"><i></i><h2>STATUS</h2><span class="tag">状态</span></div>
+        <div class="hero-top">
+          <div class="avatar"><span>🗡️</span></div>
+          <div>
+            <div class="hero-name">杨 · 觉醒者</div>
+            <div class="hero-rank" id="rankTxt">E 级猎人</div>
+          </div>
+        </div>
+        <div class="lvbar">
+          <span class="lv" id="lvTxt">LV.1</span>
+          <div class="bar"><i id="expBar" style="width:0%"></i></div>
+          <span class="bar-txt" id="expTxt">0/150</span>
+        </div>
+
+        <div class="wrow">
+          <span class="wlabel">当前体重</span>
+          <span class="wval" id="curW">69.7<small>kg</small></span>
+        </div>
+        <div class="wsub" id="wSub">较起点 ±0.0 kg ｜ BMI 25.9</div>
+
+        <div style="margin-top:13px">
+          <div class="wrow" style="margin-top:0">
+            <span class="wlabel">主线进度 · 回家日</span>
+            <span class="bar-txt" id="p1Txt">0%</span>
+          </div>
+          <div class="bar gold" style="margin-top:6px"><i id="p1Bar" style="width:0%"></i></div>
+          <div class="mini-note" id="p1Note">—</div>
+
+          <div class="wrow" style="margin-top:11px">
+            <span class="wlabel">终章进度 · 110 斤</span>
+            <span class="bar-txt" id="p2Txt">0%</span>
+          </div>
+          <div class="bar green" style="margin-top:6px"><i id="p2Bar" style="width:0%"></i></div>
+          <div class="mini-note" id="p2Note">—</div>
+        </div>
+
+        <div id="plateauBox" style="display:none"></div>
+
+        <canvas id="chart" height="120"></canvas>
+
+        <div class="btn-row">
+          <button class="btn mini" onclick="openWeigh()">记录体重</button>
+          <button class="btn mini" onclick="openMenu('rules')">规则</button>
+          <button class="btn mini" onclick="openMenu('save')">存档</button>
+        </div>
+      </div>
+
+      <div class="panel" data-view="status">
+        <div class="p-head"><i></i><h2>ATTRIBUTES</h2><span class="tag">属性</span></div>
+        <div id="attrList"></div>
+        <div class="ptpool">
+          <span>可用属性点</span>
+          <b id="ptPool">0</b>
+        </div>
+        <div class="btn-row">
+          <button class="btn mini full" onclick="openBuy()">用资金兑换属性点</button>
+        </div>
+        <div class="mini-note">基准 10 = 普通人平均值。身高 164cm 为固定身体数据，不占属性点。</div>
+      </div>
+
+    </div>
+
+    <!-- ============ 中列 ============ -->
+    <div class="col">
+
+      <div class="panel" data-view="chat">
+        <div class="p-head"><i></i><h2>DIALOGUE</h2><span class="tag" id="chatTag">系统在线</span></div>
+        <div class="chatbox" id="chatBox"></div>
+        <div class="chat-in-row">
+          <textarea class="chat-in" id="chatIn" rows="1" placeholder="跟系统说话：汇报、讨价还价、问怎么吃…"></textarea>
+          <button class="chat-send" onclick="sendChat()">➤</button>
+        </div>
+        <div class="chips" id="chatChips"></div>
+      </div>
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>INVENTORY</h2><span class="tag" id="invTag">背包</span></div>
+        <div id="invBody"></div>
+        <div class="btn-row">
+          <button class="btn mini full" onclick="openGiftCheck()" id="giftBtn">查看新手大礼包</button>
+        </div>
+      </div>
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>COLLECTION</h2><span class="tag" id="colTag">收藏馆</span></div>
+        <div id="colBody"></div>
+      </div>
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>WORLD</h2><span class="tag" id="worldTag">虚拟世界</span></div>
+        <div id="worldBody"></div>
+      </div>
+
+      <div class="panel" data-view="quest">
+        <div class="p-head"><i></i><h2>DAILY QUEST</h2><span class="tag" id="questTag">今日任务</span></div>
+        <div class="tasks" id="taskList"></div>
+        <div class="task-bonus">
+          <span>今日全清奖励</span>
+          <b>+100 积分 / +100 EXP</b>
+        </div>
+        <div class="btn-row">
+          <button class="btn mini" onclick="claimBonus()">领取全清奖励</button>
+          <button class="btn mini" onclick="resetToday()">重置今日</button>
+        </div>
+        <div class="mini-note" id="questNote">—</div>
+      </div>
+
+      <div class="panel" data-view="diet">
+        <div class="p-head"><i></i><h2>DIET DIRECTION</h2><span class="tag" id="mealTag">今日方向</span></div>
+        <div class="tabs" id="dayTabs"></div>
+        <div id="mealBody"></div>
+        <div class="hr"></div>
+        <div style="font-size:12px;color:#9fd8ee;letter-spacing:.1em;margin-bottom:7px">外卖点单话术（复制到备注）</div>
+        <div id="orderTips"></div>
+      </div>
+
+      <div class="panel" data-view="diet">
+        <div class="p-head"><i></i><h2>DIET LOG</h2><span class="tag">今日吃了什么</span></div>
+        <div class="mini-note" style="margin-bottom:8px;margin-top:0">
+          吃了什么照实写，不用按方案。写「早餐两个蛋 + 一杯豆浆，午餐黄焖鸡米饭没吃完，晚餐麻辣烫清汤多菜」就够了。
+        </div>
+        <textarea class="diet-in" id="dietInput" placeholder="例如：早上两个水煮蛋一杯无糖豆浆，中午鸡腿饭只吃了三分之二的饭，下午一杯美式，晚上清汤麻辣烫点了虾滑和一堆青菜"></textarea>
+        <div class="btn-row">
+          <button class="btn mini" onclick="saveDiet()">提交给系统</button>
+          <button class="btn mini" onclick="openBargain()">说明情况</button>
+        </div>
+        <div class="diet-hist" id="dietHist">还没有记录。</div>
+      </div>
+
+      <div class="panel" data-view="diet">
+        <div class="p-head"><i></i><h2>TRAINING</h2><span class="tag">训练方案</span></div>
+        <div id="trainBody"></div>
+      </div>
+
+      <div class="panel" data-view="diet">
+        <div class="p-head"><i></i><h2>REMINDER</h2><span class="tag" id="rmTag">提醒时刻</span></div>
+        <div id="rmList"></div>
+        <div class="mini-note">到点由系统在 QuWork 里推送当天具体方案。页面上这里会高亮当前时段。</div>
+      </div>
+
+    </div>
+
+    <!-- ============ 右列 ============ -->
+    <div class="col">
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>ASSETS</h2><span class="tag">资产</span></div>
+        <div class="assets">
+          <div class="asset gold">
+            <i class="lbl">资金 (¥)</i>
+            <b id="cashTxt">0</b>
+          </div>
+          <div class="asset">
+            <i class="lbl">积分</i>
+            <b id="ptsTxt">0</b>
+          </div>
+          <div class="asset">
+            <i class="lbl">累计积分</i>
+            <b id="ptTotal">0</b>
+          </div>
+          <div class="asset">
+            <i class="lbl">已减重</i>
+            <b id="lostTxt">0.0 kg</b>
+          </div>
+        </div>
+        <div class="mini-note">每减 1 斤（0.5kg）入账 ¥1 亿资金 + 200 积分 + 1 属性点。资金为系统内虚拟记账，不涉及真实付款。</div>
+      </div>
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>CHEST</h2><span class="tag" id="chestTag">宝箱</span></div>
+        <div class="chests" id="chestList"></div>
+        <div class="mini-note" id="chestNote">开箱后立即揭晓内容。内容物为系统随机生成。</div>
+        <div class="btn-row">
+          <button class="btn mini full" onclick="openBargain()">向系统申诉 / 讨价还价</button>
+        </div>
+      </div>
+
+      <div class="panel" data-view="chest">
+        <div class="p-head"><i></i><h2>ACHIEVEMENT</h2><span class="tag" id="achTag">成就</span></div>
+        <div class="ach-sum">
+          <span>解锁进度</span>
+          <b id="achCount">0 / 0</b>
+        </div>
+        <div class="ach-grid" id="achList"></div>
+        <div class="mini-note">成就一次性解锁，解锁即发放积分。部分成就需长期连续达成，系统会在每日结算时自动判定。</div>
+      </div>
+
+      <div class="panel" data-view="chat">
+        <div class="p-head"><i></i><h2>LOG</h2><span class="tag">播报</span></div>
+        <div class="logs" id="logList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="footnote">
+    本系统为游戏化自助工具，属性、资金、宝箱均为虚拟机制，不构成医疗建议。<br>
+    减重请以每周 0.5–1kg 为安全区间；出现头晕、心慌、闭经等情况请立即停止并就医。
+  </div>
+</div>
+
+<nav class="bnav">
+  <div class="bnav-in">
+    <button class="bnav-btn on" data-mv="status" onclick="setView('status')"><span class="ic">🗡️</span>状态</button>
+    <button class="bnav-btn" data-mv="quest" onclick="setView('quest')"><span class="ic">✅</span>任务<span class="dot"></span></button>
+    <button class="bnav-btn" data-mv="diet" onclick="setView('diet')"><span class="ic">🥢</span>饮食</button>
+    <button class="bnav-btn" data-mv="chest" onclick="setView('chest')"><span class="ic">🎁</span>宝箱<span class="dot"></span></button>
+    <button class="bnav-btn" data-mv="chat" onclick="setView('chat')"><span class="ic">💬</span>对话</button>
+  </div>
+</nav>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========================================================
+   觉醒系统 · 核心逻辑
+   ======================================================== */
+
+const KEY = 'awaken_system_v1';
+const START_DATE = '2026-12-14';
+const HOME_DATE  = '2027-01-23';
+const FINAL_DATE = '2027-05-06';
+const START_W    = 69.7;
+const PHASE_W    = 63.8;   // 回家日目标
+const FINAL_W    = 55.0;   // 终章目标（110 斤）
+
+const ATTRS = [
+  {k:'vit', n:'体魄', d:'基础代谢与恢复力'},
+  {k:'eng', n:'精力', d:'日常体力与专注'},
+  {k:'str', n:'力量', d:'肌肉与负重能力'},
+  {k:'agi', n:'敏捷', d:'灵活与反应'},
+  {k:'int', n:'智力', d:'学习与规划能力'},
+  {k:'spr', n:'精神', d:'执行力与抗压'},
+  {k:'cha', n:'魅力', d:'外在状态与气场'}
+];
+
+const TASK_DEF = [
+  {id:'weigh',  n:'晨起空腹称重打卡',            p:30},
+  {id:'water1', n:'饮水 500ml ①  (10:00)',        p:10},
+  {id:'water2', n:'饮水 500ml ②  (13:00)',        p:10},
+  {id:'water3', n:'饮水 500ml ③  (16:00)',        p:10},
+  {id:'water4', n:'饮水 500ml ④  (19:30)',        p:10},
+  {id:'bf',     n:'早餐按方案吃',                p:30},
+  {id:'lunch',  n:'午餐 · 外卖达标点单',          p:40},
+  {id:'dinner', n:'晚餐 · 外卖达标点单',          p:40},
+  {id:'move',   n:'运动 30 分钟以上',            p:50},
+  {id:'steps',  n:'步数 8000+',                  p:30},
+  {id:'nosugar',n:'全天无含糖饮料 / 无油炸',      p:20},
+  {id:'sleep',  n:'23:00 前入睡',                p:20}
+];
+
+const CHEST_DEF = [
+  {k:'bronze',  n:'青铜宝箱', ico:'🟫', cost:500,  color:'#c48e5c'},
+  {k:'silver',  n:'白银宝箱', ico:'⬜', cost:1200, color:'#cfdcea'},
+  {k:'gold',    n:'黄金宝箱', ico:'🟨', cost:3000, color:'#ffcb5c'},
+  {k:'diamond', n:'钻石宝箱', ico:'💎', cost:8000, color:'#b4a8ff'}
+];
+
+/* 成就：每个 {k, n, ico, d, r(积分), chk(S)=>bool} */
+const ACH_DEF = [
+  {k:'first_weigh', ico:'⚖️', n:'第一次醒来',      d:'完成首次称重记录',              r:50},
+  {k:'first_task',  ico:'✅', n:'猎人起步',        d:'完成第一个每日任务',            r:30},
+  {k:'full_day',    ico:'🏅', n:'全清之日',        d:'一天内完成全部 12 项任务',       r:100},
+  {k:'full_3',      ico:'🔥', n:'三日不辍',        d:'累计 3 天任务全清',             r:300},
+  {k:'full_7',      ico:'👑', n:'七年之痒不存在',  d:'累计 7 天任务全清',             r:800},
+  {k:'lose_1',      ico:'🌱', n:'破土',            d:'累计减重满 1 斤',               r:80},
+  {k:'lose_5',      ico:'🍃', n:'风起',            d:'累计减重满 5 斤',               r:200},
+  {k:'lose_10',     ico:'🌿', n:'轻装上阵',        d:'累计减重满 10 斤',              r:400},
+  {k:'lose_20',     ico:'🌳', n:'脱胎换骨',        d:'累计减重满 20 斤',              r:900},
+  {k:'lose_29',     ico:'🦋', n:'终章 · 蝶变',     d:'减重满 29.4 斤，抵达 55kg',      r:2000},
+  {k:'bmi_normal',  ico:'📉', n:'越线',            d:'BMI 首次降到 24 以下',          r:300},
+  {k:'bmi_22',      ico:'📊', n:'标准体型',        d:'BMI 首次降到 22 以下',          r:500},
+  {k:'streak_7',    ico:'🗓️', n:'一周不断',        d:'连续 7 天有任一任务完成',        r:250},
+  {k:'streak_30',   ico:'🌙', n:'三十日猎人',      d:'连续 30 天有任一任务完成',       r:1200},
+  {k:'water_100',   ico:'💧', n:'水的信徒',        d:'累计完成 100 次饮水打卡',        r:300},
+  {k:'move_30',     ico:'🏃', n:'肌肉记忆',        d:'累计完成 30 次运动打卡',         r:400},
+  {k:'weigh_30',    ico:'📅', n:'记录癖',          d:'累计称重 30 次',                r:200},
+  {k:'no_sugar_20', ico:'🚫', n:'铁壁',            d:'累计 20 天不碰含糖饮料与油炸',    r:400},
+  {k:'lv5',         ico:'⭐', n:'C 级猎人',        d:'等级达到 C 级（LV.5）',          r:300},
+  {k:'lv9',         ico:'🌟', n:'A 级猎人',        d:'等级达到 A 级（LV.9）',          r:800},
+  {k:'first_chest', ico:'🎁', n:'开箱手气',        d:'开启第一个宝箱',                r:50},
+  {k:'chest_gold',  ico:'🥇', n:'金光闪闪',        d:'开启黄金宝箱',                  r:200},
+  {k:'chest_diamond',ico:'💠',n:'钻石猎人',        d:'开启钻石宝箱',                  r:500},
+  {k:'bargain_10',  ico:'🗣️', n:'谈判专家',        d:'累计申诉 10 次且通过',           r:200},
+  {k:'attr_15',     ico:'📈', n:'超越凡人',        d:'任一属性达到 15',               r:300},
+  {k:'attr_20',     ico:'💫', n:'天才',            d:'任一属性达到 20',               r:900},
+  {k:'cash_10',     ico:'💰', n:'第一个十亿',      d:'显化资金累计达 10 亿',           r:500},
+  {k:'cash_100',    ico:'💎', n:'百亿猎人',        d:'显化资金累计达 100 亿',          r:2000},
+  {k:'first_diet',  ico:'🍽️', n:'诚实的第一步',    d:'首次提交饮食记录',              r:50},
+  {k:'diet_10',     ico:'📝', n:'饮食记录员',      d:'累计提交 10 次饮食记录',         r:250},
+  {k:'phase_done',  ico:'🏠', n:'回家',            d:'达成回家日目标 63.8kg',          r:1500}
+];
+
+/* 成就判定函数：返回布尔 */
+const ACH_CHK = {
+  first_weigh: S=>S.weighins.length>1,
+  first_task:  S=>S.taskAll>0,
+  full_day:    S=>S.fullDays>0,
+  full_3:      S=>S.fullDays>=3,
+  full_7:      S=>S.fullDays>=7,
+  lose_1:      S=>lostKg()>=0.5,
+  lose_5:      S=>lostKg()>=2.5,
+  lose_10:     S=>lostKg()>=5,
+  lose_20:     S=>lostKg()>=10,
+  lose_29:     S=>lostKg()>=14.7,
+  bmi_normal:  S=>curWeight()/Math.pow(1.64,2)<24,
+  bmi_22:      S=>curWeight()/Math.pow(1.64,2)<22,
+  streak_7:    S=>(S.bestStreak||0)>=7,
+  streak_30:   S=>(S.bestStreak||0)>=30,
+  water_100:   S=>S.cntWater>=100,
+  move_30:     S=>S.cntMove>=30,
+  weigh_30:    S=>S.weighins.length>=30,
+  no_sugar_20: S=>S.cntNoSugar>=20,
+  lv5:         S=>lvOf(S.ptTotal)>=5,
+  lv9:         S=>lvOf(S.ptTotal)>=9,
+  first_chest: S=>S.chestOpened>0,
+  chest_gold:  S=>S.chestGold>0,
+  chest_diamond:S=>S.chestDiamond>0,
+  bargain_10:  S=>S.bargainOk>=10,
+  attr_15:     S=>ATTRS.some(a=>S.attrs[a.k]>=15),
+  attr_20:     S=>ATTRS.some(a=>S.attrs[a.k]>=20),
+  cash_10:     S=>S.cashTotal>=1e9,
+  cash_100:    S=>S.cashTotal>=1e10,
+  first_diet:  S=>S.diets.length>0,
+  diet_10:     S=>S.diets.length>=10,
+  phase_done:  S=>curWeight()<=PHASE_W
+};
+
+const LOOT = {
+  bronze: [
+    ['奢侈品','一支限量色号的名牌口红','放到梳妆台最显眼的位置'],
+    ['奢侈品','一瓶 2020 年份的香水','说明书上写着「给瘦下来的人」'],
+    ['体验','三星米其林双人晚餐券','主厨会当面为你切开一块和牛'],
+    ['体验','一张往返东南亚的机票','日期你随便填'],
+    ['体验','120 分钟全身按摩券','含肩颈与腿部疏通'],
+    ['硬通货','一块入门级机械表','表盘背面刻着你的减重日期'],
+    ['硬通货','一瓶飞天茅台','系统标注：送人自留两相宜'],
+    ['奢侈品','一副降噪耳机','跑步的时候用得上'],
+    ['硬通货','一颗 3 克小金条','系统附赠小天平'],
+    ['体验','一整年的私教课','教练会用系统标准骂你']
+  ],
+  silver: [
+    ['奢侈品','一只香奈儿经典款手袋','专柜直接取货'],
+    ['奢侈品','一块劳力士日志型','表带长度按你 55kg 的手腕定制'],
+    ['体验','一场海岛七日游','含潜水与日落晚餐'],
+    ['体验','高尔夫俱乐部年度会员','附赠一套球杆'],
+    ['体验','连续三十天的一对一营养师','每天回你一句「可以吃」'],
+    ['资产','一幅当代艺术家的原作','系统说三年后翻十倍'],
+    ['体验','演唱会内场前排两张','你想带谁就带谁'],
+    ['硬通货','一枚 20 克投资金条'],
+    ['体验','头等舱升舱卡三张','不限航司'],
+    ['奢侈品','一条高定连衣裙','尺码 S，你自己去试']
+  ],
+  gold: [
+    ['地产','一套 89㎡ 海景公寓','钥匙会出现在你回家的那天'],
+    ['地产','一栋写字楼的整层','租约已签，租客是家咖啡公司'],
+    ['资产','一辆迈巴赫 S 级','司机每月工资系统出'],
+    ['地产','老城区一整排商铺','租金每月自动入账'],
+    ['资产','一间小酒庄的全部产权','年产三千瓶'],
+    ['资产','游艇 30 天使用权','停在你想去的那片海'],
+    ['资产','私人飞机 20 飞行小时'],
+    ['地产','山顶一栋带院子的房子','院子里有棵桂花树'],
+    ['资产','一家公司的 15% 股权','系统说它叫「你」。'],
+    ['奢侈品','一整柜的高定','按你的最终尺码配齐']
+  ],
+  diamond: [
+    ['地产','市中心一栋地标大楼','你的名字会挂在楼顶'],
+    ['地产','一整块一线城市的商住地皮','规划许可已下'],
+    ['资产','一座私人岛屿的永久产权','含淡水与码头'],
+    ['资产','拍卖会上那幅被反复举牌的画','买家代号是你'],
+    ['资产','一家上市公司 8% 的股份','你进入董事会'],
+    ['荣誉','以你的名字命名的一条大道','就在你长大的那条街'],
+    ['资产','一整层顶层复式','落地窗外是全城的灯'],
+    ['资产','一支属于你的私人医疗团队','全年健康管理'],
+    ['地产','三条街的旧城改造权'],
+    ['资产','一家出版社','你想出什么书就出什么书']
+  ]
+};
+
+/* ---------- 状态 ---------- */
+function blankState(){
+  const attrs={}, bought={};
+  ATTRS.forEach(a=>{attrs[a.k]=10; bought[a.k]=0;});
+  return {
+    v:2,
+    name:'杨 · 觉醒者',
+    attrs, bought,
+    points:0,
+    cash:0, cashTotal:0,
+    pts:0,
+    ptTotal:0,
+    weighins:[{d:START_DATE, w:START_W}],
+    tasksDay:today(), tasks:{}, bonusDay:'', bonusDone:false,
+    bargainDay:'', bargainCount:0, bargainOk:0,
+    taskAll:0, fullDays:0,
+    cntWater:0, cntMove:0, cntNoSugar:0,
+    chestOpened:0, chestGold:0, chestDiamond:0,
+    streak:0, bestStreak:0, lastActiveDay:'',
+    diets:[],
+    ach:{},
+    inv:[], giftGot:'', chat:[], collection:[], world:null,
+    boostDay:'', skipLeft:0, shield:0, peek:0, title:'',
+    logs:[{t:nowT(), k:'sys', m:'系统已接入。觉醒者：杨。目标已锁定：2027-01-23 回家日。'}],
+    lvSeen:1
+  };
+}
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function nowT(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function daysBetween(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+
+let S;
+function load(){
+  try{
+    // 主存档 + 备份存档双读：主档损坏时回退备份
+    let raw=localStorage.getItem(KEY);
+    if(!raw) raw=localStorage.getItem(KEY+'_bak');
+    if(!raw) return blankState();
+    const o=JSON.parse(raw);
+    const base=blankState();
+    const m=Object.assign(base,o);
+    // 旧档兼容
+    if(!Array.isArray(m.diets)) m.diets=[];
+    if(!Array.isArray(m.inv)) m.inv=[];
+    if(!Array.isArray(m.chat)) m.chat=[];
+    if(!m.ach||typeof m.ach!=='object') m.ach={};
+    if(typeof m.cashTotal!=='number') m.cashTotal=m.cash||0;
+    if(typeof m.bestStreak!=='number') m.bestStreak=0;
+    if(typeof m.streak!=='number') m.streak=0;
+    return m;
+  }catch(e){ return blankState(); }
+}
+let _lastBak='';
+function save(){
+  try{
+    const json=JSON.stringify(S);
+    localStorage.setItem(KEY,json);
+    // 每 10 分钟留一份备份，防止清缓存/误清空
+    const now=Date.now();
+    if(!_lastBak || now - Number(_lastBak) > 600000){
+      localStorage.setItem(KEY+'_bak', json);
+      _lastBak=String(now);
+    }
+  }catch(e){}
+  if(S.tasksDay!==today()){ S.tasksDay=today(); S.tasks={}; S.bonusDone=false; save(); }
+  renderAll();
+}
+
+/* ---------- 工具 ---------- */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600);
+}
+function log(m,k='sys'){
+  S.logs.unshift({t:nowT(),k,m});
+  if(S.logs.length>60) S.logs.length=60;
+}
+function fmtMoney(n){
+  if(n>=1e8){ const y=n/1e8; return (y>=100?y.toFixed(0):y.toFixed(2))+' 亿'; }
+  if(n>=1e4) return (n/1e4).toFixed(1)+' 万';
+  return n.toFixed(0);
+}
+function lvOf(total){
+  return Math.max(1, Math.floor(Math.sqrt(total/150))+1);
+}
+function expNeed(lv){ return Math.round(150*(lv-1)*(lv-1)); }
+function rankOf(lv){
+  if(lv>=15) return '暗影君王';
+  if(lv>=11) return 'S 级猎人';
+  if(lv>=9)  return 'A 级猎人';
+  if(lv>=7)  return 'B 级猎人';
+  if(lv>=5)  return 'C 级猎人';
+  if(lv>=3)  return 'D 级猎人';
+  return 'E 级猎人';
+}
+function curWeight(){
+  const w=S.weighins.slice().sort((a,b)=>a.d<b.d?-1:1);
+  return w.length? w[w.length-1].w : START_W;
+}
+function lostKg(){ return START_W - curWeight(); }
+
+/* ---------- 成就 / 连胜 / 饮食 ---------- */
+function achUnlock(silent){
+  const got=[];
+  ACH_DEF.forEach(a=>{
+    if(S.ach[a.k]) return;
+    const f=ACH_CHK[a.k];
+    if(f && f(S)){
+      S.ach[a.k]=today();
+      S.pts+=a.r; S.ptTotal+=a.r;
+      got.push(a);
+    }
+  });
+  if(got.length){
+    got.forEach(a=>log('成就解锁：「'+a.n+'」 '+a.d+'　+'+a.r+' 积分','gold'));
+    if(!silent) toast('🏆 成就解锁 · '+got.map(a=>a.n).join('、'));
+    const lv=lvOf(S.ptTotal);
+    if(lv>S.lvSeen){ S.lvSeen=lv; S.points+=1; log('等级提升：LV.'+lv+'　'+rankOf(lv)+'　+1 属性点','gold'); }
+  }
+  return got;
+}
+function touchStreak(){
+  const d=today();
+  if(S.lastActiveDay===d) return;
+  const y=new Date(); y.setDate(y.getDate()-1);
+  const yesterday=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  if(S.lastActiveDay===yesterday) S.streak=(S.streak||0)+1;
+  else S.streak=1;
+  S.lastActiveDay=d;
+  if(S.streak>(S.bestStreak||0)) S.bestStreak=S.streak;
+}
+function saveDiet(){
+  const el=document.getElementById('dietInput');
+  const t=(el.value||'').trim();
+  if(t.length<4){ toast('写详细一点，系统要看得出吃了什么'); return; }
+  S.diets.unshift({d:today(), t:t, ts:nowT()});
+  if(S.diets.length>120) S.diets.length=120;
+  S.taskAll=S.taskAll+0;
+  const b=Math.floor(Math.random()*20)+30;
+  S.pts+=b; S.ptTotal+=b;
+  touchStreak();
+  log('饮食记录已提交（'+t.slice(0,20)+'…）+'+b+' 积分','green');
+  const got=achUnlock(true);
+  el.value='';
+  renderAll();
+  save();
+  if(got.length) toast('🏆 '+got.map(a=>a.n).join('、')+'　+'+b+' 积分');
+  else toast('已提交，+'+b+' 积分');
+}
+
+/* ---------- 奖励 ---------- */
+function addPts(n,exp){
+  let mult=1;
+  if(S.boostDay===today()) mult=2;
+  n=n*mult; const e=(exp||n);
+  S.pts+=n; S.ptTotal+=e;
+  const lv=lvOf(S.ptTotal);
+  if(lv>S.lvSeen){
+    S.lvSeen=lv;
+    log('等级提升：LV.'+lv+'  '+rankOf(lv)+'　+1 属性点','gold');
+    S.points+=1;
+    toast('LV.'+lv+' 觉醒　'+rankOf(lv)+'　属性点 +1');
+  }
+}
+
+/* ---------- 渲染 ---------- */
+function renderAll(){
+  // 倒计时
+  const d1=Math.max(0,daysBetween(today(),HOME_DATE));
+  document.getElementById('cdDays').textContent=d1;
+  document.getElementById('cdSub').textContent=HOME_DATE+' ｜ 终章 '+FINAL_DATE;
+
+  // 等级
+  const lv=lvOf(S.ptTotal);
+  document.getElementById('lvTxt').textContent='LV.'+lv;
+  document.getElementById('rankTxt').textContent=rankOf(lv);
+  const base=expNeed(lv), next=expNeed(lv+1);
+  const pct=Math.max(0,Math.min(100,((S.ptTotal-base)/(next-base||1))*100));
+  document.getElementById('expBar').style.width=pct+'%';
+  document.getElementById('expTxt').textContent=S.ptTotal+'/'+next;
+
+  // 体重
+  const cw=curWeight(), lost=START_W-cw;
+  document.getElementById('curW').innerHTML=cw.toFixed(1)+'<small>kg</small>（'+(cw*2).toFixed(1)+' 斤）';
+  const bmi=(cw/Math.pow(1.64,2)).toFixed(1);
+  document.getElementById('wSub').innerHTML=
+    '较起点 '+(lost>=0?'<span class="delta-down">−'+lost.toFixed(1)+'</span>':'<span class="delta-up">+'+(-lost).toFixed(1)+'</span>')+
+    ' kg ｜ BMI '+bmi+' ｜ 目标 '+FINAL_W.toFixed(1)+'kg';
+
+  // 主线
+  const totalNeed=START_W-PHASE_W;
+  const p1=Math.max(0,Math.min(100,(lost/totalNeed)*100));
+  document.getElementById('p1Bar').style.width=p1+'%';
+  document.getElementById('p1Txt').textContent=p1.toFixed(0)+'%';
+  document.getElementById('p1Note').textContent=
+    '回到 '+PHASE_W+'kg（'+d1+' 天内需再减 '+Math.max(0,(cw-PHASE_W)).toFixed(1)+'kg）';
+
+  const p2=Math.max(0,Math.min(100,(lost/(START_W-FINAL_W))*100));
+  document.getElementById('p2Bar').style.width=p2+'%';
+  document.getElementById('p2Txt').textContent=p2.toFixed(0)+'%';
+  document.getElementById('p2Note').textContent=
+    '终点 '+FINAL_W+'kg（110 斤），还需再减 '+Math.max(0,cw-FINAL_W).toFixed(1)+'kg';
+
+  // 属性
+  const al=document.getElementById('attrList'); al.innerHTML='';
+  ATTRS.forEach(a=>{
+    const v=S.attrs[a.k];
+    const wrap=document.createElement('div'); wrap.className='attr';
+    wrap.innerHTML=
+      '<span class="attr-name">'+a.n+'</span>'+
+      '<div class="attr-bar"><i style="width:'+Math.min(100,v*4)+'%"></i></div>'+
+      '<span class="attr-val">'+v+'<em>/25</em></span>'+
+      '<span class="plus'+(S.points>0?'':' off')+'" data-k="'+a.k+'">+</span>';
+    wrap.querySelector('.plus').onclick=()=>addAttr(a.k);
+    wrap.title=a.d;
+    al.appendChild(wrap);
+  });
+  document.getElementById('ptPool').textContent=S.points;
+
+  // 资产
+  document.getElementById('cashTxt').textContent=fmtMoney(S.cash);
+  document.getElementById('ptsTxt').textContent=S.pts;
+  document.getElementById('ptTotal').textContent=S.ptTotal;
+  document.getElementById('lostTxt').textContent=lost.toFixed(1)+' kg  ('+(lost*2).toFixed(1)+' 斤)';
+
+  // 任务
+  const tl=document.getElementById('taskList'); tl.innerHTML='';
+  let doneCount=0;
+  TASK_DEF.forEach(t=>{
+    const on=!!S.tasks[t.id];
+    if(on) doneCount++;
+    const el=document.createElement('div');
+    el.className='task'+(on?' on':'');
+    el.innerHTML='<span class="box"></span><span class="t-name">'+t.n+'</span><span class="t-pts">+'+t.p+'</span>';
+    el.onclick=()=>toggleTask(t);
+    tl.appendChild(el);
+  });
+  document.getElementById('questNote').textContent=
+    '已完成 '+doneCount+'/'+TASK_DEF.length+' 项　今日已获 '+
+    Object.keys(S.tasks).reduce((s,k)=>{const d=TASK_DEF.find(x=>x.id===k); return s+(d?d.p:0)},0)+' 积分';
+
+  // 宝箱
+  const cl=document.getElementById('chestList'); cl.innerHTML='';
+  CHEST_DEF.forEach(c=>{
+    const can=S.pts>=c.cost;
+    const el=document.createElement('div');
+    el.className='chest '+c.k+(can?' ready':' locked');
+    el.innerHTML='<span class="ico">'+c.ico+'</span><span class="nm">'+c.n+'</span><span class="cost">'+c.cost+' 积分</span>';
+    el.onclick=()=>can?openChest(c):toast('积分不足，还差 '+(c.cost-S.pts)+' 分');
+    cl.appendChild(el);
+  });
+  const readyChests=CHEST_DEF.filter(c=>S.pts>=c.cost);
+  document.getElementById('chestNote').innerHTML = readyChests.length
+    ? '⚡ 可开启：<b style="color:var(--cyan)">'+readyChests.map(c=>c.n).join('、')+'</b>'
+    : '开箱后立即揭晓内容。积分够了会在这里提示。';
+
+  // ---- 顶部 HUD ----
+  const yi=S.cash/1e8;
+  document.getElementById('hudCash').textContent = yi>=1? yi.toFixed(yi>=100?0:2) : S.cash.toFixed(0);
+  document.getElementById('hudCashSub').textContent =
+    '已显化 ￥'+fmtMoney(S.cash)+' ／ 累计 ￥'+fmtMoney(S.cashTotal);
+  document.getElementById('hudPts').textContent = S.pts;
+  const nextChest=CHEST_DEF.find(c=>S.pts<c.cost);
+  document.getElementById('hudPtsSub').textContent =
+    '累计 '+S.ptTotal+'　'+(nextChest?'距'+nextChest.n+'还差 '+(nextChest.cost-S.pts):'全部宝箱可开');
+  document.getElementById('hudLost').textContent = (lost*2).toFixed(1);
+  document.getElementById('hudLostSub').textContent =
+    lost.toFixed(1)+' kg ／ 共 29.4 斤　剩 '+Math.max(0,(cw-FINAL_W)*2).toFixed(1)+' 斤';
+  document.getElementById('hudStreak').textContent = S.streak||0;
+  document.getElementById('hudStreakSub').textContent = '最佳 · '+(S.bestStreak||0)+' 天';
+
+  // ---- 成就 ----
+  const ab=document.getElementById('achList'); ab.innerHTML='';
+  let achN=0;
+  ACH_DEF.forEach(a=>{
+    const on=!!S.ach[a.k];
+    if(on) achN++;
+    const el=document.createElement('div');
+    el.className='ach'+(on?' on':'');
+    el.title=on?'解锁于 '+S.ach[a.k]:'未解锁';
+    el.innerHTML='<span class="a-ico">'+a.ico+'</span><span class="a-body">'+
+      '<span class="a-name">'+a.n+'</span>'+
+      '<span class="a-desc">'+a.d+'</span>'+
+      '<span class="a-reward">'+(on?'✓ '+S.ach[a.k]:'+'+a.r+' 积分')+'</span></span>';
+    ab.appendChild(el);
+  });
+  document.getElementById('achCount').textContent = achN+' / '+ACH_DEF.length;
+  const at=document.getElementById('achTag');
+  if(at) at.textContent = achN+' 已解锁';
+
+  // ---- 平台期保护 ----
+  const pb=document.getElementById('plateauBox');
+  if(pb){
+    if(isPlateau()){
+      pb.style.display='block';
+      pb.innerHTML='<div class="plateau">'+
+        '<b>⚡ 平台期保护已开启</b>'+
+        '<span>最近 7 天体重没动，这不是失败——是身体在重设。<br>'+
+        '这段时间目标改为「维持即胜利」：不判失败、连胜保留、'+
+        '重点换成蛋白质、睡眠、拉伸。一周后再看趋势。</span></div>';
+    }else{
+      pb.style.display='none';
+    }
+  }
+
+  // ---- 背包 / 收藏馆 / 世界 ----
+  renderInv();
+  renderCollection();
+  renderWorld();
+
+  // ---- 称号 ----
+  const rt=document.getElementById('rankTxt');
+  if(rt) rt.textContent = S.title || rankOf(lvOf(S.ptTotal));
+
+  // ---- 饮食历史 ----
+  const dh=document.getElementById('dietHist');
+  if(dh){
+    dh.innerHTML = S.diets.length
+      ? S.diets.slice(0,5).map(x=>'<div style="margin-bottom:5px"><b>'+x.d.slice(5)+'</b>'+
+          x.t.slice(0,60)+(x.t.length>60?'…':'')+'</div>').join('')
+      : '还没有记录。';
+  }
+
+  // 日志
+  const ll=document.getElementById('logList'); ll.innerHTML='';
+  S.logs.slice(0,24).forEach(l=>{
+    const el=document.createElement('div');
+    el.className='log'+(l.k!=='sys'?' '+l.k:'');
+    el.innerHTML='<b>'+l.t+'</b>'+l.m;
+    ll.appendChild(el);
+  });
+
+  drawChart();
+}
+
+/* ---------- 属性加点 ---------- */
+function addAttr(k){
+  if(S.points<=0){ toast('没有可用属性点'); return; }
+  S.points--; S.attrs[k]=Math.min(25,S.attrs[k]+1);
+  const nm=ATTRS.find(a=>a.k===k).n;
+  log('属性提升：'+nm+' → '+S.attrs[k],'green');
+  toast(nm+' +1  →  '+S.attrs[k]);
+  save();
+}
+
+/* ---------- 任务 ---------- */
+function toggleTask(t){
+  if(S.tasksDay!==today()){ S.tasksDay=today(); S.tasks={}; S.bonusDone=false; }
+  if(S.tasks[t.id]){
+    delete S.tasks[t.id];
+    S.pts=Math.max(0,S.pts-t.p); S.ptTotal=Math.max(0,S.ptTotal-t.p);
+    renderAll(); save(); return;
+  }
+  S.tasks[t.id]=true;
+  S.taskAll=(S.taskAll||0)+1;
+  if(t.id.indexOf('water')===0) S.cntWater=(S.cntWater||0)+1;
+  if(t.id==='move') S.cntMove=(S.cntMove||0)+1;
+  if(t.id==='nosugar') S.cntNoSugar=(S.cntNoSugar||0)+1;
+  touchStreak();
+  addPts(t.p,t.p);
+  const got=achUnlock(true);
+  toast('任务完成　+'+t.p+' 积分'+(got.length?'　🏆 '+got.map(a=>a.n).join('、'):''));
+  save();
+}
+function claimBonus(){
+  const n=Object.keys(S.tasks).length;
+  if(n<TASK_DEF.length){ toast('还有 '+(TASK_DEF.length-n)+' 项未完成'); return; }
+  if(S.bonusDone){ toast('今日全清奖励已领取'); return; }
+  S.bonusDone=true;
+  S.fullDays=(S.fullDays||0)+1;
+  addPts(100,100);
+  log('全清奖励：+100 积分，+100 EXP','gold');
+  const got=achUnlock(true);
+  toast('全清！+100 积分'+(got.length?'　🏆 '+got.map(a=>a.n).join('、'):''));
+  save();
+}
+function resetToday(){
+  S.tasksDay=today(); S.tasks={}; S.bonusDone=false;
+  save(); toast('今日打卡已重置');
+}
+
+/* ---------- 体重 ---------- */
+function openWeigh(){
+  const cur=curWeight().toFixed(1);
+  showModal('<h3>&gt; WEIGH-IN</h3>'+
+    '<p>请与昨日同一时间、同样状态下称重（晨起、空腹、排空后）。</p>'+
+    '<input id="wInput" type="number" step="0.1" value="'+cur+'" placeholder="例如 68.4">'+
+    '<div class="btn-row"><button class="btn primary full" onclick="doWeigh()">确认记录</button></div>');
+  setTimeout(()=>{const i=document.getElementById('wInput'); if(i){i.focus();i.select();}},60);
+}
+function doWeigh(){
+  const v=parseFloat(document.getElementById('wInput').value);
+  if(!v||v<35||v>200){ toast('请输入有效体重'); return; }
+  const prev=curWeight();
+  const d=today();
+  S.weighins=S.weighins.filter(x=>x.d!==d);
+  S.weighins.push({d,w:v});
+  S.weighins.sort((a,b)=>a.d<b.d?-1:1);
+  closeModal();
+
+  const diff=prev-v;
+  if(diff>0){
+    log('体重更新：'+v.toFixed(1)+'kg（−'+diff.toFixed(1)+'kg）','green');
+    toast('记录成功　−'+diff.toFixed(1)+'kg');
+  }else if(diff<0){
+    log('体重上浮 '+Math.abs(diff).toFixed(1)+'kg，属正常波动，继续执行。','sys');
+    toast('波动属正常，别慌');
+  }else{
+    log('体重持平：'+v.toFixed(1)+'kg','sys');
+  }
+  touchStreak();
+  checkMilestone();
+  achUnlock(true);
+  save();
+}
+/* 稳定体重：取最近 3 条记录的最低值，避免单日水分波动影响结算 */
+function stableWeight(){
+  const w=S.weighins.slice().sort((a,b)=>a.d<b.d?-1:1);
+  const last3=w.slice(-3).map(x=>x.w);
+  return last3.length?Math.min(...last3):curWeight();
+}
+/* 平台期判定：最近 7 天体重未下降 */
+function isPlateau(){
+  const w=S.weighins.slice().sort((a,b)=>a.d<b.d?-1:1);
+  if(w.length<4) return false;
+  const recent=w.filter(x=>daysBetween(x.d,today())<=7);
+  if(recent.length<3) return false;
+  const first=recent[0].w, last=recent[recent.length-1].w;
+  return (first-last) < 0.2;   // 一周没掉 0.2kg 就算平台
+}
+function checkMilestone(){
+  // 用稳定体重（3 天最低）结算，而不是当天读数
+  const lost=START_W - stableWeight();
+  const steps=Math.floor(Math.max(0,lost)/0.5);   // 每 0.5kg = 1 斤
+  if(!S.mile){ S.mile=0; }
+  if(steps>S.mile){
+    const gain=steps-S.mile;
+    S.mile=steps;
+    S.cash+=gain*1e8;
+    S.cashTotal=(S.cashTotal||0)+gain*1e8;
+    addPts(gain*200,gain*200);
+    S.points+=gain;
+    log('减重里程碑达成：累计减 '+(steps*2)+' 斤　显化资金 +'+gain+' 亿　积分 +'+(gain*200)+'　属性点 +'+gain,'gold');
+    toast('⚡ 减重 '+steps*2+' 斤！显化 +'+gain+' 亿');
+  }
+  achUnlock(true);
+}
+
+/* ---------- 宝箱 ---------- */
+function openChest(c){
+  if(S.pts<c.cost) return;
+  S.pts-=c.cost;
+  const pool=LOOT[c.k];
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  const extras=[];
+  if(Math.random()<0.35){
+    const b=Math.floor(Math.random()*200)+100;
+    addPts(b,b); extras.push('积分 +'+b);
+  }
+  if(Math.random()<0.22){
+    S.points+=1; extras.push('属性点 +1');
+  }
+  if(Math.random()<0.18 && (c.k==='gold'||c.k==='diamond')){
+    const m=(Math.floor(Math.random()*20)+5)*1e7;
+    S.cash+=m; S.cashTotal=(S.cashTotal||0)+m;
+    extras.push('显化 +'+fmtMoney(m));
+  }
+  // 收入收藏馆
+  S.collection=S.collection||[];
+  S.collection.unshift({
+    id:'c'+Date.now()+Math.floor(Math.random()*999),
+    k:c.k, rar:pick[0], name:pick[1], note:pick[2]||'',
+    d:today(), ts:nowT()
+  });
+  S.chestOpened=(S.chestOpened||0)+1;
+  if(c.k==='gold') S.chestGold=(S.chestGold||0)+1;
+  if(c.k==='diamond') S.chestDiamond=(S.chestDiamond||0)+1;
+  log('开启 '+c.n+'：'+pick[1]+(extras.length?'　（'+extras.join('，')+'）':''),'gold');
+
+  const flash=document.createElement('div'); flash.className='flash';
+  document.body.appendChild(flash); setTimeout(()=>flash.remove(),750);
+
+  showModal('<h3>&gt; '+c.n+' 已开启</h3>'+
+    '<div class="loot">'+
+      '<div class="rarity" style="color:'+c.color+'">'+pick[0].toUpperCase()+'</div>'+
+      '<div class="item" style="color:'+c.color+'">'+pick[1]+'</div>'+
+      (pick[2]?'<div class="note">'+pick[2]+'</div>':'')+
+      (extras.length?'<div class="note" style="color:var(--green)">附带：'+extras.join('　·　')+'</div>':'')+
+    '</div>'+
+    '<div class="btn-row"><button class="btn primary full" onclick="closeModal()">收下</button></div>');
+  achUnlock(true);
+  save();
+}
+
+/* ---------- 兑换属性点 ---------- */
+function buyCost(k){
+  return 1e8*Math.pow(1.5,S.bought[k]);
+}
+function openBuy(){
+  const rows=ATTRS.map(a=>
+    '<div class="attr" style="padding:8px 0">'+
+      '<span class="attr-name">'+a.n+'</span>'+
+      '<span class="bar-txt" style="flex:1;text-align:left">已兑 '+S.bought[a.k]+' 次 ｜ 下一点 <b style="color:var(--gold)">'+fmtMoney(buyCost(a.k))+'</b></span>'+
+      '<button class="btn mini" onclick="doBuy(\''+a.k+'\')">兑换</button>'+
+    '</div>').join('');
+  showModal('<h3>&gt; 属性点兑换</h3>'+
+    '<p>兑换公式：<code style="color:var(--gold)">第 n 点价格 = 1 亿 × 1.5^(n−1)</code>。同一属性每兑换一次，下次价格上浮 50%。</p>'+
+    '<div style="max-height:46vh;overflow:auto">'+rows+'</div>'+
+    '<div class="mini-note">资金为系统内虚拟记账，用于游戏化激励，不涉及真实付款。</div>'+
+    '<div class="btn-row"><button class="btn full" onclick="closeModal()">关闭</button></div>');
+}
+function doBuy(k){
+  const cost=buyCost(k);
+  if(S.cash<cost){ toast('资金不足，还差 '+fmtMoney(cost-S.cash)); return; }
+  S.cash-=cost; S.bought[k]++; S.points++;
+  const nm=ATTRS.find(a=>a.k===k).n;
+  log('兑换：'+nm+' 属性点 ×1，消耗 '+fmtMoney(cost),'green');
+  toast('已兑换 '+nm+' 属性点 +1');
+  openBuy(); save();
+}
+
+/* ---------- 讨价还价 ---------- */
+function openBargain(){
+  if(S.bargainDay!==today()){ S.bargainDay=today(); S.bargainCount=0; }
+  if(S.bargainCount>=3){ toast('今日申诉次数已用完（3/3）'); return; }
+  showModal('<h3>&gt; 向系统申诉</h3>'+
+    '<p>说出你的理由。系统会判定是否批准。每天 3 次机会，第 '+(S.bargainCount+1)+'/3 次。</p>'+
+    '<textarea id="bgInput" placeholder="例如：今天加班到十点，晚餐只来得及吃一个三明治，请求补记晚餐任务。"></textarea>'+
+    '<div class="btn-row"><button class="btn primary full" onclick="doBargain()">提交申诉</button></div>');
+}
+function doBargain(){
+  const txt=(document.getElementById('bgInput').value||'').trim();
+  if(txt.length<6){ toast('理由太短，系统拒绝受理'); return; }
+  S.bargainCount++;
+  const strong=['加班','生病','生理期','发烧','受伤','出差','面试','手术','断网','停电','赶车','搬家'];
+  const good=['补','替代','已完成','走路','运动','少','控制','没吃','没喝','只吃'];
+  let score=0.28;
+  strong.forEach(w=>{ if(txt.includes(w)) score+=0.16; });
+  good.forEach(w=>{ if(txt.includes(w)) score+=0.06; });
+  if(txt.length>40) score+=0.06;
+  score=Math.min(0.82,score);
+  const ok=Math.random()<score;
+  let msg, cls;
+  if(ok){
+    S.bargainOk=(S.bargainOk||0)+1;
+    const r=Math.random();
+    if(r<0.5){
+      const b=Math.floor(Math.random()*80)+40;
+      addPts(b,b); msg='申诉通过。补偿 '+b+' 积分。'; cls='green';
+    }else if(r<0.78){
+      S.points+=1; msg='申诉通过。补偿 1 点属性点。'; cls='green';
+    }else{
+      msg='申诉通过。本次计入「特殊情况豁免」，不计入任务失败。'; cls='green';
+    }
+  }else{
+    msg='申诉驳回。系统记录：理由不足以豁免。本次不扣分，但不要再犯。'; cls='sys';
+  }
+  log('申诉（'+txt.slice(0,22)+'…）→ '+msg,cls);
+  achUnlock(true);
+  showModal('<h3>&gt; 判定结果</h3><p>'+msg+'</p>'+
+    '<div class="btn-row"><button class="btn primary full" onclick="closeModal()">知道了</button></div>');
+  save();
+}
+
+/* ---------- 图表 ---------- */
+function drawChart(){
+  const cv=document.getElementById('chart');
+  if(!cv) return;
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||280, h=120;
+  cv.width=w*dpr; cv.height=h*dpr;
+  const ctx=cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const data=S.weighins.slice().sort((a,b)=>a.d<b.d?-1:1);
+  if(data.length<1) return;
+  const minW=Math.min(FINAL_W, ...data.map(d=>d.w))-1;
+  const maxW=Math.max(START_W, ...data.map(d=>d.w))+1;
+  const padL=30, padR=10, padT=10, padB=16;
+  const iw=w-padL-padR, ih=h-padT-padB;
+  const x=i=>padL+(data.length===1?iw/2:(i/(data.length-1))*iw);
+  const y=v=>padT+((maxW-v)/(maxW-minW||1))*ih;
+
+  // 目标线
+  ctx.strokeStyle='rgba(62,230,168,.35)'; ctx.setLineDash([3,4]); ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(padL,y(FINAL_W)); ctx.lineTo(w-padR,y(FINAL_W)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(62,230,168,.7)'; ctx.font='9px monospace';
+  ctx.fillText('55',2,y(FINAL_W)+3);
+
+  // 网格
+  ctx.strokeStyle='rgba(62,217,255,.07)';
+  for(let i=0;i<=3;i++){
+    const yy=padT+(ih/3)*i;
+    ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(w-padR,yy); ctx.stroke();
+  }
+
+  // 折线
+  const grd=ctx.createLinearGradient(padL,0,w,0);
+  grd.addColorStop(0,'#4a7dff'); grd.addColorStop(1,'#3ee0ff');
+  ctx.strokeStyle=grd; ctx.lineWidth=2; ctx.lineJoin='round';
+  ctx.beginPath();
+  data.forEach((d,i)=>{ i?ctx.lineTo(x(i),y(d.w)):ctx.moveTo(x(i),y(d.w)); });
+  ctx.stroke();
+
+  // 点
+  data.forEach((d,i)=>{
+    ctx.fillStyle='#3ee0ff';
+    ctx.beginPath(); ctx.arc(x(i),y(d.w),2.6,0,7); ctx.fill();
+  });
+  // 最新点标注
+  const last=data[data.length-1];
+  ctx.fillStyle='#fff'; ctx.font='bold 10px monospace';
+  ctx.fillText(last.w.toFixed(1), Math.min(w-30,x(data.length-1)+5), y(last.w)-6);
+}
+
+/* ---------- 弹窗 ---------- */
+function showModal(html){
+  document.getElementById('modal').innerHTML=html;
+  document.getElementById('mask').classList.add('show');
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+document.getElementById('mask').addEventListener('click',e=>{
+  if(e.target.id==='mask') closeModal();
+});
+
+function openMenu(kind){
+  if(kind==='rules'){
+    showModal('<h3>&gt; 系统规则 v1.2</h3>'+
+      '<div class="rules" style="max-height:56vh;overflow:auto">'+
+      '<details open><summary>一、主线与终章</summary><p>'+
+      '起点 69.7kg（139.4 斤），身高 164cm。回家日 2027-01-23 目标 <b>63.8kg</b>（约 127.6 斤）；终章目标 <b>55kg（110 斤）</b>。'+
+      '40 天减 14.7kg 生理上不可行，本系统只走可持续路线。</p></details>'+
+      '<details><summary>二、显化账户</summary><p>'+
+      '每减 1 斤（0.5kg）自动入账 <b>¥1 亿</b>，同时 +200 积分 +1 属性点。显化资金为系统内虚拟记账，用于激励，不涉及真实款项。'+
+      '资金可用于兑换属性点，也可单纯累积作为「已显化」的证明。</p></details>'+
+      '<details><summary>三、积分与宝箱</summary><p>'+
+      '每日任务共 260 分，全清额外 +100。饮食记录提交 +30~50。申诉通过有补偿。'+
+      '宝箱：青铜 500 / 白银 1200 / 黄金 3000 / 钻石 8000。内容随机，可能附带额外积分、属性点或显化资金。</p></details>'+
+      '<details><summary>四、属性</summary><p>'+
+      '基准 10 = 普通人平均值，上限 25。身高 164cm 为固定数据不占点。'+
+      '资金兑换：第 n 点价格 = 1 亿 × 1.5^(n−1)，同一属性每次上浮 50%。</p></details>'+
+      '<details><summary>五、成就</summary><p>'+
+      '共 31 个成就，一次性解锁、解锁即发积分。涵盖减重里程碑、连胜、宝箱、属性、饮食记录等。'+
+      '部分需要长期积累，系统在每次操作与每日结算时自动判定。</p></details>'+
+      '<details><summary>六、连胜</summary><p>'+
+      '每天只要有任意一项操作（称重/任务/饮食记录）即算当日活跃，连续活跃累积连胜。断一天归零，最佳纪录保留。</p></details>'+
+      '<details><summary>七、饮食</summary><p>'+
+      '系统只给方向，不给固定菜单。真正的红线只有三条：含糖饮料、油炸、吃到撑。'+
+      '每天把吃了什么如实汇报即可，可以用「说明情况」跟系统讨价还价。</p></details>'+
+      '<details><summary>八、申诉</summary><p>'+
+      '每天 3 次。按理由强度判定通过率（28%–82%）。批准给补偿，驳回不扣分。</p></details>'+
+      '<details><summary>九、安全边界</summary><p>'+
+      '出现头晕、心慌、乏力、闭经、明显掉发，立即停止并就医。每周减重不超过体重的 1%，现在约每周 0.7kg。</p></details>'+
+      '</div>'+
+      '<div class="btn-row"><button class="btn primary full" onclick="closeModal()">关闭</button></div>');
+  }else{
+    showModal('<h3>&gt; 存档管理</h3>'+
+      '<p>数据保存在这台电脑的 Chrome 里，关浏览器不会丢。系统会自动留一份备份，防清缓存。</p>'+
+      '<p style="color:#9fd8ee;font-size:11.5px">换电脑、或大更新前，建议先导出一次。</p>'+
+      '<div class="btn-row"><button class="btn full" onclick="exportSave()">导出存档文件（JSON）</button></div>'+
+      '<div class="btn-row"><button class="btn full" onclick="copySave()">复制存档到剪贴板</button></div>'+
+      '<div style="height:9px"></div>'+
+      '<textarea id="impBox" placeholder="把导出的 JSON 粘贴到这里，再点导入"></textarea>'+
+      '<div class="btn-row"><button class="btn full" onclick="importSave()">导入存档</button>'+
+      '<button class="btn full" onclick="hardReset()">彻底重置</button></div>'+
+      '<div class="mini-note">彻底重置会清空所有进度，不可恢复。</div>');
+  }
+}
+function copySave(){
+  const txt=JSON.stringify(S);
+  const done=()=>toast('已复制，粘贴到备忘录或发给自己保存');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else{ fallbackCopy(txt,done); }
+}
+function fallbackCopy(txt,cb){
+  const ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); cb(); }catch(e){ toast('复制失败，请用导出文件'); }
+  ta.remove();
+}
+function exportSave(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='觉醒系统存档-'+today()+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('存档已导出');
+}
+function importSave(){
+  const t=document.getElementById('impBox').value;
+  try{
+    const o=JSON.parse(t);
+    if(!o.attrs) throw 0;
+    S=Object.assign(blankState(),o);
+    save(); closeModal(); toast('存档已导入');
+  }catch(e){ toast('JSON 格式不正确'); }
+}
+function hardReset(){
+  showModal('<h3>&gt; 危险操作</h3>'+
+    '<p style="color:#ff8ba0">此操作会清空全部进度：体重记录、等级、积分、资金、属性、宝箱记录，全部不可恢复。</p>'+
+    '<p>如果只是想重开今天，请用「重置今日」。如果确认清空，请在下面输入 <b style="color:var(--gold)">清空</b> 再点击。</p>'+
+    '<input id="rzBox" placeholder="输入：清空">'+
+    '<div class="btn-row"><button class="btn full" onclick="doReset()">确认清空</button>'+
+    '<button class="btn full" onclick="closeModal()">取消</button></div>');
+}
+function doReset(){
+  const v=(document.getElementById('rzBox').value||'').trim();
+  if(v!=='清空'){ toast('没有输入「清空」，已取消'); return; }
+  try{
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(KEY+'_bak');
+  }catch(e){}
+  S=blankState();
+  _lastBak='';
+  save(); closeModal(); toast('已重置');
+}
+
+/* ---------- 数据 ---------- */
+const DIRS=[
+  {d:'周一', w:'高蛋白日',
+   k:['每餐都要有一份能看出形状的蛋白：鸡蛋、鸡胸、牛肉、虾、鱼、豆腐。',
+      '主食正常吃，但只吃七分饱的量——剩下的留到下一顿也别硬塞。',
+      '想吃肉就往饱里吃蛋白，别靠主食填肚子。'],
+   ex:['早餐两个蛋 + 豆浆','午餐优先鸡腿/牛肉/鱼','晚餐加一份虾或豆腐']},
+  {d:'周二', w:'少油日',
+   k:['今天所有菜都不要油炸、不要干锅、不要勾芡。',
+      '外卖备注一律写：不要油炸、不要勾芡、少油。',
+      '想吃重口味就选麻辣、酸辣、椒麻这类靠调料而不是靠油的。'],
+   ex:['清蒸/白灼/水煮优先','酱料分装只用一半','汤不要喝']},
+  {d:'周三', w:'蔬菜优先日',
+   k:['每顿饭先吃菜，吃到半饱再动主食和肉。',
+      '点单时加一份青菜或一份凉拌菜，这是今天唯一硬性要求。',
+      '想吃主食可以，但要在菜吃完之后。'],
+   ex:['先菜后肉最后主食','加一份青菜','魔芋/西兰花/生菜随便加']},
+  {d:'周四', w:'主食控制日',
+   k:['今天主食减半，米饭/面/粉只吃一半，吃不饱就加蛋白。',
+      '别用「不吃饭」代替减半——不吃饭晚上一定会暴食。',
+      '面食类的汤不要喝完，汤里全是油和盐。'],
+   ex:['米饭减半','面只吃三分之二','加一份牛肉或鸡胸补饱']},
+  {d:'周五', w:'放松日（可控）',
+   k:['今天可以吃一顿你真正想吃的，但只限一顿。',
+      '想吃汉堡就吃汉堡，别加薯条和可乐；想吃火锅就点清汤多菜。',
+      '这一顿之外的两餐正常吃，不要用饿来补偿。'],
+   ex:['一顿自由，其余照常','饮料依然无糖','吃完别自责，明天继续']},
+  {d:'周六', w:'清汤日',
+   k:['今天优先选汤类、炖菜、清汤锅，避开红烧和糖醋。',
+      '麻辣烫/火锅选清汤，多点蔬菜和虾滑，不点丸子和粉。',
+      '吃完这顿就结束，不要加夜宵。'],
+   ex:['清汤锅底','蔬菜为主、虾滑牛肉为辅','不点丸子不点宽粉']},
+  {d:'周日', w:'复盘日',
+   k:['今天回看一下这一周吃了什么，有没有哪一顿是真的失控。',
+      '如果有，找出触发点：是饿太久、是加班、还是心情不好。',
+      '下周针对那一个触发点做一个调整，不用改全部。'],
+   ex:['回看本周饮食记录','找出一次失控的触发点','只改一个地方']}
+];
+
+/* ===== 虚拟世界 · 可购买资产 =====
+   tier: 1普通 2高级 3顶级 4传说
+   cost: 资金（元）
+   need: 解锁条件 {lost:已减kg, chest:开箱数, lv:等级}
+*/
+const WORLD_ITEMS=[
+  /* 住所 */
+  {id:'w_home1', cat:'住所', tier:1, ico:'🏠', n:'城郊小公寓',        cost:8e7,
+   d:'三环外的两居室，阳光半天照进来', need:{lost:0}},
+  {id:'w_home2', cat:'住所', tier:2, ico:'🏡', n:'市中心复式',        cost:6e8,
+   d:'落地窗，能看到整条江', need:{lost:2}},
+  {id:'w_home3', cat:'住所', tier:3, ico:'🏰', n:'半山别墅',          cost:3e9,
+   d:'带泳池和花园，院子里有棵老槐树', need:{lost:5}},
+  {id:'w_home4', cat:'住所', tier:4, ico:'🌅', n:'海崖上的白色房子',  cost:1.2e10,
+   d:'推开门就是海，风里有盐的味道', need:{lost:10}},
+  {id:'w_home5', cat:'住所', tier:4, ico:'🗼', n:'顶层天空之城',      cost:2.5e10,
+   d:'全城最高的一层，只有你能上去', need:{lost:14}},
+
+  /* 出行 */
+  {id:'w_car1', cat:'出行', tier:1, ico:'🚗', n:'一台代步小车',       cost:1.5e8,
+   d:'不新，但很干净，会自己发光', need:{lost:0}},
+  {id:'w_car2', cat:'出行', tier:2, ico:'🏎️', n:'一辆跑车',           cost:8e8,
+   d:'零到百 3 秒，副驾永远空着', need:{lost:3}},
+  {id:'w_car3', cat:'出行', tier:3, ico:'🚙', n:'迈巴赫 S 级',        cost:2.2e9,
+   d:'司机姓陈，话不多，很稳', need:{lost:6}},
+  {id:'w_car4', cat:'出行', tier:4, ico:'✈️', n:'私人飞机',           cost:8e9,
+   d:'二十个飞行小时，航线你定', need:{lost:9}},
+  {id:'w_car5', cat:'出行', tier:4, ico:'🛥️', n:'游艇',               cost:1.5e10,
+   d:'停在那片你最喜欢去的海', need:{lost:12}},
+
+  /* 体验 */
+  {id:'w_exp1', cat:'体验', tier:1, ico:'💆', n:'一次全身按摩',       cost:12e6,
+   d:'两小时，含肩颈疏通', need:{lost:0}},
+  {id:'w_exp2', cat:'体验', tier:1, ico:'💅', n:'美甲 + 护肤',        cost:2e7,
+   d:'挑一个你一直想试的颜色', need:{lost:0}},
+  {id:'w_exp3', cat:'体验', tier:2, ico:'🍽️', n:'米其林三星晚餐',    cost:1.5e8,
+   d:'主厨会当面切开一块和牛', need:{lost:1}},
+  {id:'w_exp4', cat:'体验', tier:2, ico:'🎫', n:'演唱会内场票',       cost:3e8,
+   d:'两张，你想带谁就带谁', need:{lost:2}},
+  {id:'w_exp5', cat:'体验', tier:3, ico:'🏝️', n:'海岛七日',           cost:1.2e9,
+   d:'含潜水与日落晚餐', need:{lost:4}},
+  {id:'w_exp6', cat:'体验', tier:3, ico:'🎿', n:'北海道滑雪季',       cost:2e9,
+   d:'住一个月，滑到不想滑为止', need:{lost:7}},
+
+  /* 荣誉 */
+  {id:'w_hon1', cat:'荣誉', tier:1, ico:'📛', n:'定制猎人徽章',       cost:5e7,
+   d:'刻你的名字和起始日期', need:{lost:0}},
+  {id:'w_hon2', cat:'荣誉', tier:2, ico:'🏅', n:'以你命名的奖学金',   cost:5e8,
+   d:'每年资助一个和你一样的女孩', need:{lost:3}},
+  {id:'w_hon3', cat:'荣誉', tier:3, ico:'🛣️', n:'一条以你命名的大道', cost:2e9,
+   d:'就在你长大的那条街', need:{lost:8}},
+  {id:'w_hon4', cat:'荣誉', tier:4, ico:'👑', n:'时代封面',           cost:1e10,
+   d:'标题是「她自己走过来的」', need:{lost:14}},
+
+  /* 伙伴 */
+  {id:'w_pet1', cat:'伙伴', tier:1, ico:'🐱', n:'一只橘猫',           cost:3e7,
+   d:'很胖，会睡在你减下来的位置上', need:{lost:0}},
+  {id:'w_pet2', cat:'伙伴', tier:2, ico:'🐕', n:'一只柴犬',           cost:1.2e8,
+   d:'每天早上催你出门走路', need:{lost:1}},
+  {id:'w_pet3', cat:'伙伴', tier:3, ico:'🦅', n:'一只训练过的鹰',     cost:8e8,
+   d:'站在窗边，像在替你看着远方', need:{lost:5}}
+];
+
+/* 每餐参考食物：按星期几（0=周一）给 3-5 个可点选项，含热量区间 */
+const MEAL_REF = {
+  0:{ breakfast:[['水煮蛋 ×2 + 无糖豆浆 350ml','约 300'],['全麦三明治（蛋+生菜）','约 320'],['燕麦 40g + 无糖牛奶 + 蓝莓','约 330']],
+      lunch:[['照烧鸡腿饭（米饭 2/3）','约 620'],['牛肉粉（面 2/3，不喝汤）','约 600'],['轻食沙拉 + 鸡胸 120g','约 550']],
+      dinner:[['白灼虾 200g + 蒜蓉西兰花','约 380'],['番茄豆腐汤 + 煎鸡胸 100g','约 400'],['清蒸鱼 200g + 凉拌黄瓜','约 420']] },
+  1:{ breakfast:[['希腊酸奶 150g + 坚果 10g','约 300'],['茶叶蛋 ×2 + 黑咖啡','约 200'],['玉米 1 根 + 鸡蛋 2 个','约 320']],
+      lunch:[['沙县：馄饨 8 个 + 蒸饺 4 个','约 600'],['黄焖鸡（米饭减半，多青菜）','约 620'],['日式咖喱鸡（饭 2/3）','约 640']],
+      dinner:[['清汤麻辣烫：3 荤 5 素，无麻酱','约 430'],['卤鸡腿 1 个（去皮）+ 凉拌木耳','约 400'],['蔬菜汤 + 香煎豆腐 150g','约 380']] },
+  2:{ breakfast:[['全麦面包 2 片 + 煎蛋 1 个','约 340'],['无糖豆浆 + 鸡蛋饼（少油）','约 350'],['酸奶 + 半个苹果 + 燕麦','约 310']],
+      lunch:[['板烧鸡腿堡 + 无糖可乐','约 560'],['粤式白切鸡 + 油麦菜 + 半碗饭','约 600'],['烤鱼（少油）+ 青菜','约 580']],
+      dinner:[['韩式豆腐锅（少饭，不吃泡面）','约 430'],['鸡胸肉沙拉碗 + 油醋汁','约 390'],['清炒时蔬 + 虾仁 150g','约 370']] },
+  3:{ breakfast:[['水煮蛋 ×2 + 玉米半根','约 280'],['燕麦 + 无糖牛奶 + 奇亚籽','约 320'],['全麦吐司 + 花生酱薄涂','约 330']],
+      lunch:[['牛肉粉 / 拉面（面 2/3，不喝汤）','约 620'],['轻食 bowl + 三文鱼','约 590'],['香菇滑鸡饭（饭减半）','约 600']],
+      dinner:[['番茄鸡蛋汤 + 白灼菜心','约 350'],['香煎鸡胸 120g + 西兰花','约 390'],['虾仁蒸蛋 + 凉拌菠菜','约 360']] },
+  4:{ breakfast:[['全麦三明治 + 黑咖啡','约 340'],['鸡蛋 2 个 + 无糖豆浆','约 300'],['酸奶 + 坚果 + 蓝莓','约 320']],
+      lunch:[['自由餐：想吃的都行，控制在 800 kcal 内','约 800'],['寿司 8 贯 + 味增汤','约 620'],['泰式青咖喱（饭 2/3）','约 650']],
+      dinner:[['清汤 + 一份蛋白 + 大量蔬菜','约 350'],['白灼虾 + 蒜蓉生菜','约 380'],['蔬菜豆腐煲','约 360']] },
+  5:{ breakfast:[['燕麦 40g + 无糖豆浆 + 鸡蛋','约 340'],['全麦面包 + 煎蛋 + 半个牛油果','约 350'],['紫薯 1 个 + 鸡蛋 2 个','约 330']],
+      lunch:[['清汤火锅：蔬菜为主 + 虾滑牛肉','约 600'],['清蒸鲈鱼 + 米饭半碗 + 青菜','约 560'],['椰子鸡（不喝汤底油）','约 580']],
+      dinner:[['白灼时蔬 + 卤牛肉 100g','约 380'],['清汤面（面少菜多）','约 400'],['蒸蛋 + 凉拌海带丝','约 340']] },
+  6:{ breakfast:[['自由：想吃什么吃什么，别超 400','约 380'],['水煮蛋 + 玉米 + 豆浆','约 310'],['全麦贝果 + 奶油奶酪薄涂','约 350']],
+      lunch:[['家常菜：一荤两素，米饭半碗','约 600'],['饺子 10 个 + 紫菜汤','约 580'],['烤鸡腿饭（去皮，饭 2/3）','约 620']],
+      dinner:[['清粥 + 凉拌菜 + 一个鸡蛋','约 330'],['蔬菜汤 + 豆腐 + 虾仁','约 360'],['水煮菜 + 鸡胸 100g','约 350']] }
+};
+
+const ORDER_TIPS=[
+  ['护身备注','<b>米饭减半 / 不要勾芡 / 不要油炸</b> —— 复制进备注框，一天至少省 200 kcal。'],
+  ['酱料','<b>酱料分装，只用一半</b>。麻酱、千岛、沙拉酱、照烧汁都是热量黑洞。'],
+  ['汤','<b>汤不喝</b>。一碗浓汤往往 150–300 kcal，喝汤就是喝油。'],
+  ['饮料','<b>一律无糖</b>。无糖可乐、气泡水、美式，别碰奶茶。'],
+  ['加料','<b>加一份蛋白，不加一份主食</b>。鸡胸、牛肉、虾、蛋，蛋白顶饿。'],
+  ['顺序','先吃菜再吃肉最后吃主食，血糖更稳，不容易饿。']
+];
+
+const TRAINING=[
+  {p:'第一阶段（第 1–2 周）适应期', items:['每天快走 30–40 分钟（8000 步起）','隔天：靠墙静蹲 3×30 秒、臀桥 3×15、跪姿俯卧撑 3×10','每天：肩颈拉伸 5 分钟']},
+  {p:'第二阶段（第 3–4 周）起量期', items:['快走 40–50 分钟，心率保持在能说话但微喘','隔天：深蹲 4×15、臀桥 4×20、平板支撑 3×40 秒','加入 2 次 20 分钟居家 HIIT（跳操/开合跳）']},
+  {p:'第三阶段（第 5 周起）巩固期', items:['每周 3 次力量（哑铃或弹力带），每次 30 分钟','每周 2 次有氧 40 分钟','每天步数 10000+']},
+  {p:'日常小动作', items:['爬楼梯代替电梯','饭后站立或散步 10 分钟','每小时起身活动 2 分钟']}
+];
+
+/* ---------- 渲染饮食方向 / 训练 ---------- */
+function renderMeals(idx){
+  const tabs=document.getElementById('dayTabs');
+  const todaysIdx=(new Date().getDay()+6)%7;
+  if(idx==null) idx=todaysIdx;
+  tabs.innerHTML='';
+  DIRS.forEach((m,i)=>{
+    const t=document.createElement('div');
+    t.className='tab'+(i===idx?' on':'');
+    t.textContent=m.d;
+    t.onclick=()=>renderMeals(i);
+    tabs.appendChild(t);
+  });
+  const m=DIRS[idx];
+  document.getElementById('mealTag').textContent=(idx===todaysIdx?'今天':'预览')+' · '+m.w;
+  const box=document.getElementById('mealBody');
+  box.innerHTML=
+    '<div class="diet-dir"><h3>'+m.d+' ｜ '+m.w+'</h3>'+
+      '<div class="dk"><ul style="margin:0;padding-left:16px">'+
+        m.k.map(x=>'<li style="margin-bottom:4px">'+x+'</li>').join('')+
+      '</ul></div>'+
+      '<div class="dex">'+
+        m.ex.map(x=>'<code>'+x+'</code>').join('')+
+      '</div>'+
+    '</div>'+
+    '<div class="warnbox"><b>方向不是清单：</b>下面这些只是参考，挑你想吃的，或者自己另选也行。<br>'+
+    '<b>真正的红线只有三条：</b>含糖饮料、油炸、吃到撑。<br>'+
+    '<b>三餐时间：</b>早餐随便什么时候，午餐 11:30，晚餐 17:30，之后只喝水。</div>'+
+    renderMealRef(idx);
+}
+function renderTraining(){
+  const box=document.getElementById('trainBody');
+  box.innerHTML=TRAINING.map(t=>
+    '<div class="meal"><h3>'+t.p+'</h3><div class="desc"><ul style="margin:0;padding-left:16px">'+
+    t.items.map(i=>'<li style="margin-bottom:3px">'+i+'</li>').join('')+
+    '</ul></div></div>').join('');
+}
+function renderOrderTips(){
+  document.getElementById('orderTips').innerHTML=ORDER_TIPS.map(t=>
+    '<div style="font-size:11.5px;line-height:1.75;color:#a9c0d6;margin-bottom:5px">'+
+    '<span class="pill">'+t[0]+'</span> '+t[1]+'</div>').join('');
+}
+
+/* ========================================================
+   对话 · 系统人格引擎
+   ======================================================== */
+const GIFT_ITEMS=[
+  {k:'g_boost',   ico:'⚡', n:'双倍经验卡 ×1',   d:'使用后 24 小时内所有积分奖励翻倍'},
+  {k:'g_skip',    ico:'🎫', n:'豁免券 ×3',       d:'一天内任意一项任务可以直接判定完成，不扣分'},
+  {k:'g_shield',  ico:'🛡️', n:'连胜护盾 ×1',     d:'断签时自动消耗，保留连胜不归零'},
+  {k:'g_peek',    ico:'👁️', n:'宝箱透视 ×1',     d:'提前看到下一个宝箱的内容，可选择开或不开'},
+  {k:'g_rename',  ico:'✒️', n:'称号定制 ×1',     d:'自定义你的猎人称号，替换「E 级猎人」'},
+  {k:'g_cash',    ico:'💰', n:'启动资金 ¥5 亿',  d:'直接计入显化账户，可用于兑换属性点'}
+];
+const GIFT_PTS=1000, GIFT_ATTR=3;
+
+/* ---------- 礼包 ---------- */
+function grantGift(){
+  if(S.giftGot) return false;
+  S.giftGot=today();
+  S.pts+=GIFT_PTS; S.ptTotal+=GIFT_PTS;
+  S.points+=GIFT_ATTR;
+  S.inv=(S.inv||[]).concat(GIFT_ITEMS.map(g=>({k:g.k, used:false})));
+  S.cash+=5e8; S.cashTotal=(S.cashTotal||0)+5e8;
+  log('新手大礼包已发放：'+GIFT_PTS+' 积分 · '+GIFT_ATTR+' 属性点 · 6 件道具 · ¥5 亿启动资金','gold');
+  return true;
+}
+function openGiftCheck(){
+  if(S.giftGot){
+    showModal('<h3>&gt; 新手大礼包</h3>'+
+      '<p>礼包已在 '+S.giftGot+' 领取过了。</p>'+
+      '<div class="gift-list">'+GIFT_ITEMS.map(g=>{
+        const owned=(S.inv||[]).filter(x=>x.k===g.k);
+        const used=owned.filter(x=>x.used).length;
+        return '<div class="gift-item"><span class="gi-ic">'+g.ico+'</span>'+
+          '<span style="flex:1"><b>'+g.n+'</b><span>'+g.d+'</span>'+
+          (owned.length?'<span style="color:'+(used<owned.length?'var(--green)':'var(--dim)')+'">'+
+            (used<owned.length?'可用 '+ (owned.length-used) +' 件':'已用完')+'</span>':'')+
+          '</span></div>';
+      }).join('')+'</div>'+
+      '<div class="btn-row"><button class="btn primary full" onclick="closeModal()">关闭</button></div>');
+    return;
+  }
+  const lv=lvOf(S.ptTotal+GIFT_PTS);
+  showModal('<h3>&gt; 新手大礼包已发放</h3>'+
+    '<div class="gift-card"><h4>AWAKENED STARTER KIT</h4>'+
+    '<div style="font-size:11px;color:#c8ab6d;position:relative;z-index:2">系统检测到首位觉醒者接入</div></div>'+
+    '<div class="gift-list">'+
+      '<div class="gift-item"><span class="gi-ic">💎</span><span style="flex:1"><b>'+GIFT_PTS+' 积分</b><span>可直接用于开启宝箱</span></span></div>'+
+      '<div class="gift-item"><span class="gi-ic">📈</span><span style="flex:1"><b>'+GIFT_ATTR+' 属性点</b><span>自由分配到任意属性</span></span></div>'+
+      '<div class="gift-item"><span class="gi-ic">💰</span><span style="flex:1"><b>¥5 亿启动资金</b><span>已计入显化账户</span></span></div>'+
+      GIFT_ITEMS.map(g=>'<div class="gift-item"><span class="gi-ic">'+g.ico+'</span>'+
+        '<span style="flex:1"><b>'+g.n+'</b><span>'+g.d+'</span></span></div>').join('')+
+    '</div>'+
+    '<p style="text-align:center;color:#c8ab6d;font-size:11.5px">「第一份资源已经给你了。接下来靠自己。」</p>'+
+    '<div class="btn-row"><button class="btn primary full" onclick="claimGift()">收下</button></div>');
+}
+function claimGift(){
+  grantGift();
+  const lv=lvOf(S.ptTotal);
+  if(lv>S.lvSeen){ S.lvSeen=lv; log('等级提升：LV.'+lv+'　'+rankOf(lv)+'　+1 属性点','gold'); S.points+=1; }
+  closeModal(); save();
+  toast('礼包已入账　+1000 积分　+3 属性点');
+  setTimeout(()=>{ setView('chest'); }, 300);
+}
+
+/* ---------- 背包 ---------- */
+function renderInv(){
+  const b=document.getElementById('invBody');
+  if(!b) return;
+  const inv=S.inv||[];
+  if(!inv.length){
+    b.innerHTML='<div class="mini-note" style="margin-top:0">背包是空的。去领新手大礼包。</div>';
+    const t=document.getElementById('invTag'); if(t) t.textContent='空';
+    return;
+  }
+  const avail=inv.filter(x=>!x.used).length;
+  const t=document.getElementById('invTag'); if(t) t.textContent=avail+' 件可用';
+  b.innerHTML='<div class="inv">'+inv.map((it,i)=>{
+    const def=GIFT_ITEMS.find(g=>g.k===it.k);
+    if(!def) return '';
+    return '<div class="inv-item" style="'+(it.used?'opacity:.4':'')+'">'+
+      '<span class="ii-ic">'+def.ico+'</span>'+
+      '<span class="ii-body"><span class="ii-n">'+def.n+'</span>'+
+      '<span class="ii-d">'+def.d+'</span></span>'+
+      '<button class="ii-use" '+(it.used?'disabled':'')+' onclick="useItem('+i+')">'+(it.used?'已用':'使用')+'</button>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+function useItem(i){
+  const inv=S.inv||[];
+  const it=inv[i];
+  if(!it||it.used) return;
+  const def=GIFT_ITEMS.find(g=>g.k===it.k);
+  it.used=true;
+  if(it.k==='g_boost'){
+    S.boostDay=today();
+    log('使用「双倍经验卡」：今日积分翻倍','green');
+    toast('双倍生效，今日积分×2');
+  }else if(it.k==='g_skip'){
+    S.skipLeft=(S.skipLeft||0)+1;
+    log('使用「豁免券」：可直接判定 1 项任务完成','green');
+    toast('豁免券 +1，点任务时可用');
+  }else if(it.k==='g_shield'){
+    S.shield=(S.shield||0)+1;
+    log('使用「连胜护盾」：断签时自动保留连胜','green');
+    toast('护盾已装备');
+  }else if(it.k==='g_peek'){
+    S.peek=(S.peek||0)+1;
+    log('使用「宝箱透视」：可提前查看下一个宝箱','green');
+    toast('透视已激活，去开宝箱看看');
+  }else if(it.k==='g_rename'){
+    showModal('<h3>&gt; 称号定制</h3>'+
+      '<p>输入你想用的称号，会替换掉当前的等级称号显示。</p>'+
+      '<input id="titleIn" value="'+(S.title||'')+'" placeholder="例如：暗影女王 / 杨氏猎手 / 不屈者">'+
+      '<div class="btn-row"><button class="btn primary full" onclick="setTitle()">确认</button></div>');
+    S.inv[i].used=false; save(); return;
+  }else if(it.k==='g_cash'){
+    S.cash+=5e8; S.cashTotal=(S.cashTotal||0)+5e8;
+    log('使用「启动资金」：显化 +5 亿','gold');
+    toast('显化账户 +5 亿');
+  }
+  save();
+  achUnlock(true);
+}
+function setTitle(){
+  const v=(document.getElementById('titleIn').value||'').trim();
+  S.title=v.slice(0,12);
+  log('称号已变更：'+(S.title||rankOf(lvOf(S.ptTotal))),'green');
+  closeModal(); save(); toast('称号已更新');
+}
+
+/* ---------- 对话 ---------- */
+const GREET=[
+  '醒了。今天打算怎么过？',
+  '我在。说。',
+  '系统在线。称重了没有？'
+];
+function chatPush(role,text){
+  S.chat=S.chat||[];
+  S.chat.push({r:role,t:text,ts:nowT()});
+  if(S.chat.length>80) S.chat.shift();
+}
+function renderChat(){
+  const box=document.getElementById('chatBox');
+  if(!box) return;
+  const arr=S.chat||[];
+  if(!arr.length){
+    box.innerHTML='<div class="msg"><span class="ava">◈</span><span class="bub">'+
+      '系统已接入。觉醒者：'+((S.title)||rankOf(lvOf(S.ptTotal)))+'。\n'+
+      '现在是第 '+(daysBetween(START_DATE,today())+1)+' 天，离回家日还有 '+
+      Math.max(0,daysBetween(today(),HOME_DATE))+' 天。\n\n'+
+      '你可以直接跟我说：今天吃了什么、想改目标、觉得太难、或者单纯想骂我。<b>我都会回。</b></span></div>';
+    return;
+  }
+  box.innerHTML=arr.slice(-40).map(m=>
+    '<div class="msg'+(m.r==='me'?' me':'')+'">'+
+    '<span class="ava">'+(m.r==='me'?'杨':'◈')+'</span>'+
+    '<span class="bub">'+esc(m.t)+'</span></div>').join('');
+  box.scrollTop=box.scrollHeight;
+}
+function esc(t){ return (t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function sendChat(preset){
+  const el=document.getElementById('chatIn');
+  const txt=(preset!=null?preset:(el.value||'')).trim();
+  if(!txt) return;
+  if(preset==null) el.value='';
+  chatPush('me',txt);
+  const reply=sysReply(txt);
+  setTimeout(()=>{ chatPush('sys',reply); renderChat(); save(); }, 320);
+  renderChat();
+  renderChatChips();
+}
+function sysReply(q){
+  const t=q.toLowerCase();
+  const cw=curWeight(), lost=lostKg(), lv=lvOf(S.ptTotal);
+  const dayN=daysBetween(START_DATE,today())+1;
+  const left=Math.max(0,daysBetween(today(),HOME_DATE));
+  const toPhase=Math.max(0,cw-PHASE_W);
+  const toFinal=Math.max(0,cw-FINAL_W);
+
+  const has=(...ws)=>ws.some(w=>q.includes(w));
+
+  // 汇报饮食
+  if(has('吃了','早餐','午餐','晚餐','午饭','晚饭','喝了','点了','外卖')){
+    S.diets=S.diets||[];
+    if(S.diets.length&&S.diets[0].d===today()&&S.diets[0].t===q){}
+    const flags=[];
+    if(has('奶茶','可乐','果汁','糖','甜品','蛋糕','冰淇凌','冰淇淋')) flags.push('含糖');
+    if(has('炸','薯条','油条','烤串','烧烤')) flags.push('油炸');
+    if(has('撑','吃到很饱','两碗','加饭','加面')) flags.push('超量');
+    if(has('没吃','没喝','skip','跳过')) flags.push('吃太少');
+    let r='收到，记下了。';
+    if(flags.includes('含糖')) r+='\n含糖这条今天算破了，别补，明天正常吃就行。';
+    else if(flags.includes('油炸')) r+='\n油炸进了。下次同类换成不炸的做法，其他照旧。';
+    else if(flags.includes('超量')) r+='\n量偏多了。下一顿把主食减半找回来，不要靠不吃来补偿。';
+    else if(flags.includes('吃太少')) r+='\n吃太少比吃多更麻烦，晚上大概率会反扑。补一份蛋白，别硬撑。';
+    else r+='\n方向没问题。今晚 17:30 之后就只喝水。';
+    if(!S.diets.some(x=>x.d===today()&&x.t.slice(0,12)===q.slice(0,12))){
+      S.diets.unshift({d:today(),t:q,ts:nowT()});
+      const b=Math.floor(Math.random()*20)+30;
+      S.pts+=b; S.ptTotal+=b;
+      touchStreak();
+      r+='\n\n（已计入今日饮食记录，+'+b+' 积分）';
+      achUnlock(true);
+      renderAll();
+    }
+    return r;
+  }
+
+  // 想放弃 / 难受
+  if(has('放弃','坚持不下去','好难','太难了','不想','累','崩溃','哭','烦')){
+    return '允许你难受，但别做决定。\n\n'+
+      '你已经走了 '+dayN+' 天，减了 '+(lost*2).toFixed(1)+' 斤。'+
+      (lost>0?'这 '+lost.toFixed(1)+' kg 是真掉的，不是水分。':'现在还没掉秤，正常，前三周身体在调整。')+
+      '\n\n今天不用完成全部任务，完成一项就算赢。跟我说你吃了什么，我给你记上。';
+  }
+
+  // 问吃什么 / 怎么吃
+  if(has('吃什','吃什么','怎么吃','推荐','食谱','菜单')){
+    const d=DIRS[(new Date().getDay()+6)%7];
+    return '今天方向是「'+d.w+'」。\n\n'+d.k.map(x=>'· '+x).join('\n')+
+      '\n\n具体点什么你自己定。只有三条红线：含糖饮料、油炸、吃到撑。';
+  }
+
+  // 想改目标
+  if(has('改目标','调整','太快','做不到','换个目标','降低','修改')){
+    return '目标可以谈，但不是你想改就能改。\n\n'+
+      '现在设置：回家日 '+PHASE_W+'kg（还剩 '+toPhase.toFixed(1)+'kg、'+left+' 天），终章 '+FINAL_W+'kg。\n'+
+      '如果你觉得太紧，我可以把回家日目标放到 65kg，那样每周只要 0.35kg，几乎不会反弹。\n'+
+      '如果你觉得太松想加码，我可以压到 62kg，但容错会变成零。\n\n'+
+      '说个方向，我改。';
+  }
+
+  // 进度 / 数据
+  if(has('进度','多少','几斤','多重','到哪','统计','数据','怎么样了')){
+    return '当前体重 '+cw.toFixed(1)+'kg（'+(cw*2).toFixed(1)+' 斤）。\n'+
+      '累计减 '+(lost*2).toFixed(1)+' 斤，显化 ¥'+fmtMoney(S.cash)+'。\n'+
+      '等级 LV.'+lv+'　'+(S.title||rankOf(lv))+'　积分 '+S.pts+'（累计 '+S.ptTotal+'）。\n'+
+      '离回家日还有 '+left+' 天，还差 '+toPhase.toFixed(1)+'kg。\n'+
+      '离终章还差 '+toFinal.toFixed(1)+'kg。\n'+
+      '连胜 '+(S.streak||0)+' 天。';
+  }
+
+  // 宝箱
+  if(has('宝箱','开箱','积分够','能开')){
+    const next=CHEST_DEF.find(c=>S.pts<c.cost);
+    if(!next) return '四档宝箱现在全都能开。别一次全砸了，留点余地。';
+    return '现在有 '+S.pts+' 积分。\n'+
+      '最近的是'+next.n+'，还差 '+(next.cost-S.pts)+' 分。\n'+
+      '今天任务全清能拿 260，加上饮食记录差不多够了。';
+  }
+
+  // 求表扬
+  if(has('夸','厉害','棒','表扬','奖励')){
+    if(lost>=0.5) return '减了 '+(lost*2).toFixed(1)+' 斤，钱已经到账了。\n'+
+      '这不是运气，是你在每个想放弃的下午没有放弃。\n继续。';
+    return '还没到能夸你的时候。\n称重、吃对、动起来，做完了再来找我要。';
+  }
+
+  // 谁是你
+  if(has('你是谁','你是什么','系统','名字')){
+    return '我是这套系统，也是这段时间唯一会一直盯着你的人。\n\n'+
+      '我不负责让你开心，我负责让你在 2027 年 1 月 23 日站到家人面前的时候，是自己想成为的那个样子。\n\n'+
+      '你可以骂我，可以跟我讨价还价，也可以什么都不说，只报一句今天吃了什么。我都记着。';
+  }
+
+  // 打招呼
+  if(has('你好','在吗','hi','hello','嗨','早','晚安')){
+    return GREET[Math.floor(Math.random()*GREET.length)]+
+      '\n\n今天第 '+dayN+' 天。要不要现在就把体重记上？';
+  }
+
+  // 感谢
+  if(has('谢谢','感谢','爱你')){
+    return '不用谢我。\n\n去把今天该做的做完，比说这个有用。';
+  }
+
+  // 默认
+  return '记下了。\n\n'+
+    '你可以跟我说：\n· 今天吃了什么（我会记进面板）\n· 想调整目标\n· 问进度和宝箱\n· 说撑不下去了\n\n'+
+    '或者，直接把现在的体重报给我。';
+}
+function renderChatChips(){
+  const c=document.getElementById('chatChips');
+  if(!c) return;
+  const chips=['今天吃了什么','我撑不下去了','离目标还差多少','能开宝箱了吗','你是谁'];
+  c.innerHTML=chips.map(x=>'<span class="chip" onclick="sendChat(\''+x+'\')">'+x+'</span>').join('');
+}
+
+/* ---------- 视图切换 ---------- */
+function setView(v){
+  document.body.setAttribute('data-mv',v);
+  document.querySelectorAll('.bnav-btn').forEach(b=>{
+    b.classList.toggle('on', b.getAttribute('data-mv')===v);
+  });
+  if(v==='chat'){ renderChat(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+
+/* ---------- 每餐参考食物 ---------- */
+function renderMealRef(idx){
+  const r=MEAL_REF[idx]||MEAL_REF[0];
+  const blocks=[['🌅 早餐参考',r.breakfast],['🥢 午餐参考',r.lunch],['🌙 晚餐参考',r.dinner]];
+  let html='<div class="hr"></div><div style="font-size:12px;color:#9fd8ee;letter-spacing:.1em;margin-bottom:9px">今日参考食物 · 挑一个或自己换</div>';
+  blocks.forEach(([title,list])=>{
+    html+='<div style="margin-bottom:11px">'+
+      '<div style="font-size:11.5px;color:#8fb8d4;margin-bottom:5px;letter-spacing:.05em">'+title+'</div>';
+    list.forEach((it,i)=>{
+      html+='<div class="ref-row" onclick="pickMeal(\''+title.replace(/\s/g,'')+'\',\''+it[0].replace(/'/g,"")+'\')">'+
+        '<span class="ref-idx">'+(i+1)+'</span>'+
+        '<span class="ref-name">'+it[0]+'</span>'+
+        '<span class="ref-kcal">'+it[1]+'</span>'+
+      '</div>';
+    });
+    html+='</div>';
+  });
+  return html;
+}
+function pickMeal(meal,food){
+  const m=meal.replace(/[^\u4e00-\u9fa5]/g,'');
+  const label=m.includes('早')?'早餐':m.includes('午')?'午餐':'晚餐';
+  const el=document.getElementById('dietInput');
+  if(el){
+    const cur=el.value.trim();
+    el.value=(cur?cur+'\n':'')+label+'：'+food;
+    toast('已填入「'+label+'」，可以再补充');
+    setView('diet');
+    setTimeout(()=>{ el.focus(); el.setSelectionRange(el.value.length,el.value.length);
+      el.scrollIntoView({block:'center',behavior:'smooth'}); },240);
+  }
+}
+
+
+/* ---------- 收藏馆 ---------- */
+const RAR_ORDER={'地产':4,'资产':3,'硬通货':3,'荣誉':4,'奢侈品':2,'体验':2};
+function renderCollection(){
+  const b=document.getElementById('colBody');
+  if(!b) return;
+  const col=S.collection||[];
+  const tag=document.getElementById('colTag');
+  if(!col.length){
+    if(tag) tag.textContent='空';
+    b.innerHTML='<div class="mini-note" style="margin-top:0">还没有藏品。去开宝箱，开出的每一样都会收进这里。</div>';
+    return;
+  }
+  if(tag) tag.textContent=col.length+' 件';
+  // 按类别分组统计
+  const groups={};
+  col.forEach(it=>{
+    const g=it.rar||'其他';
+    (groups[g]=groups[g]||[]).push(it);
+  });
+  let html='<div class="col-stat">'+
+    Object.keys(groups).map(g=>'<span class="col-chip">'+g+' <b>'+groups[g].length+'</b></span>').join('')+
+  '</div><div class="col-list">';
+  col.slice(0,60).forEach(it=>{
+    const tier=RAR_ORDER[it.rar]||1;
+    html+='<div class="col-item t'+tier+'">'+
+      '<span class="col-ico">'+({bronze:'🟫',silver:'⬜',gold:'🟨',diamond:'💎'}[it.k]||'🎁')+'</span>'+
+      '<span class="col-body"><span class="col-n">'+it.name+'</span>'+
+      (it.note?'<span class="col-d">'+it.note+'</span>':'')+
+      '<span class="col-m">'+it.rar+' · '+it.d+'</span></span>'+
+    '</div>';
+  });
+  html+='</div>';
+  if(col.length>60) html+='<div class="mini-note">仅显示最近 60 件，共 '+col.length+' 件</div>';
+  b.innerHTML=html;
+}
+
+/* ---------- 虚拟世界 ---------- */
+function worldOwned(){ return (S.world&&S.world.owned)||[]; }
+function worldCanBuy(it){
+  const cw=curWeight();
+  const lost=lostKg();
+  const need=it.need||{};
+  if(need.lost!=null && lost < need.lost) return {ok:false,why:'需累计减 '+need.lost+'kg'};
+  if(S.cash < it.cost) return {ok:false,why:'资金不足'};
+  return {ok:true};
+}
+function renderWorld(){
+  const b=document.getElementById('worldBody');
+  if(!b) return;
+  const owned=worldOwned();
+  const cats=['住所','出行','体验','荣誉','伙伴'];
+  const cash=S.cash;
+  let html='<div class="world-head">'+
+    '<span>可用资金</span><b>￥'+fmtMoney(cash)+'</b></div>';
+  cats.forEach(cat=>{
+    const items=WORLD_ITEMS.filter(x=>x.cat===cat);
+    const ownCount=items.filter(x=>owned.includes(x.id)).length;
+    html+='<details class="world-cat"'+(ownCount?'':' open')+'>'+
+      '<summary>'+cat+'　<span style="color:var(--dim);font-weight:400">'+ownCount+'/'+items.length+'</span></summary>'+
+      '<div class="world-grid">';
+    items.forEach(it=>{
+      const isOwned=owned.includes(it.id);
+      const chk=worldCanBuy(it);
+      const stars='★'.repeat(it.tier)+'☆'.repeat(4-it.tier);
+      html+='<div class="world-item'+(isOwned?' owned':'')+'">'+
+        '<div class="wi-top"><span class="wi-ico">'+it.ico+'</span>'+
+        '<span class="wi-tier">'+stars+'</span></div>'+
+        '<div class="wi-n">'+it.n+'</div>'+
+        '<div class="wi-d">'+it.d+'</div>'+
+        '<div class="wi-foot">'+
+        (isOwned?'<span class="wi-owned">✓ 已拥有</span>':
+          '<span class="wi-cost">￥'+fmtMoney(it.cost)+'</span>'+
+          (chk.ok?'<button class="wi-buy" onclick="buyWorld(\''+it.id+'\')">买入</button>':
+            '<button class="wi-buy off" disabled>'+chk.why+'</button>'))+
+        '</div></div>';
+    });
+    html+='</div></details>';
+  });
+  const total=WORLD_ITEMS.length;
+  const have=owned.length;
+  html+='<div class="mini-note">已拥有 '+have+' / '+total+' 。'+
+    '资金来自减重显化与开箱，纯虚拟记账，不涉及真实消费。</div>';
+  const tag=document.getElementById('worldTag');
+  if(tag) tag.textContent=have+' / '+total;
+  b.innerHTML=html;
+}
+function buyWorld(id){
+  const it=WORLD_ITEMS.find(x=>x.id===id);
+  if(!it) return;
+  const chk=worldCanBuy(it);
+  if(!chk.ok){ toast(chk.why); return; }
+  S.world=S.world||{owned:[]};
+  S.world.owned=S.world.owned||[];
+  if(S.world.owned.includes(id)){ toast('已经有了'); return; }
+  S.cash-=it.cost;
+  S.world.owned.push(id);
+  log('虚拟世界购入：'+it.n+'（￥'+fmtMoney(it.cost)+'）','gold');
+  const flash=document.createElement('div'); flash.className='flash';
+  document.body.appendChild(flash); setTimeout(()=>flash.remove(),750);
+  showModal('<h3>&gt; 已购入</h3>'+
+    '<div class="loot"><div class="rarity" style="color:var(--gold)">'+it.cat+' · '+'★'.repeat(it.tier)+'</div>'+
+    '<div class="item" style="color:var(--gold)">'+it.ico+' '+it.n+'</div>'+
+    '<div class="note">'+it.d+'</div>'+
+    '<div class="note" style="color:var(--dim)">剩余资金 ￥'+fmtMoney(S.cash)+'</div></div>'+
+    '<div class="btn-row"><button class="btn primary full" onclick="closeModal()">收下</button></div>');
+  achUnlock(true);
+  save();
+}
+
+/* ---------- 提醒时刻 ---------- */
+const REMINDERS=[
+  {t:'07:30', k:'晨间协议', d:'空腹称重打卡 · 早餐吃什么 · 今日任务清单'},
+  {t:'10:50', k:'午餐点单', d:'提前 40 分钟下单，11:30 准时开吃 · 附当日午餐方案与备注话术'},
+  {t:'13:00', k:'午后补给', d:'饮水 500ml · 防下午饿的加餐建议（≤100 kcal）'},
+  {t:'16:50', k:'晚餐点单', d:'提前 40 分钟下单，17:30 开吃 · 附当日晚餐方案与避雷'},
+  {t:'21:30', k:'晚间复盘', d:'今日任务完成度 · 积分统计 · 是否够开宝箱 · 明日预告'}
+];
+function renderReminders(){
+  const box=document.getElementById('rmList');
+  if(!box) return;
+  const d=new Date();
+  const mins=d.getHours()*60+d.getMinutes();
+  let cur=-1;
+  REMINDERS.forEach((r,i)=>{
+    const [h,m]=r.t.split(':').map(Number);
+    if(mins>=h*60+m) cur=i;
+  });
+  box.innerHTML=REMINDERS.map((r,i)=>{
+    const on=i===cur;
+    const past=i<cur;
+    return '<div style="display:flex;gap:10px;padding:7px 9px;margin-bottom:5px;'+
+      'border-left:2px solid '+(on?'var(--cyan)':(past?'rgba(62,217,255,.15)':'rgba(255,255,255,.10)'))+';'+
+      'background:'+(on?'rgba(62,217,255,.10)':'rgba(255,255,255,.018)')+';'+
+      'opacity:'+(past&&!on?'0.45':'1')+'">'+
+      '<span style="font-family:var(--mono);font-size:12px;color:'+(on?'var(--cyan)':'var(--dim)')+';flex:0 0 44px">'+r.t+'</span>'+
+      '<span style="flex:1;font-size:11.5px;line-height:1.6">'+
+        '<b style="color:'+(on?'#9fe8ff':'#a9c6dd')+';font-weight:600">'+r.k+'</b>'+
+        '<span style="display:block;color:var(--dim);font-size:10.5px;margin-top:1px">'+r.d+'</span>'+
+      '</span>'+
+      (on?'<span style="font-family:var(--mono);font-size:9px;color:var(--cyan);align-self:center">NOW</span>':'')+
+    '</div>';
+  }).join('');
+  const t=document.getElementById('rmTag');
+  if(t) t.textContent = cur>=0 ? '当前 · '+REMINDERS[cur].k : '今日未开始';
+}
+
+
+/* ---------- 开屏动画 ---------- */
+(function(){
+  const lines=['SYS://awaken.boot','LOAD  hunter.profile  ...  OK',
+    'LOAD  attr.matrix      ...  OK','LOAD  quest.daily      ...  OK',
+    'LOAD  chest.table      ...  OK','AUTH  杨 · 觉醒者      ...  OK',
+    'TARGET 2027.01.23  HOME'];
+  const el=document.getElementById('bootLines');
+  if(el) el.innerHTML=lines.map(x=>'<div>'+x+'</div>').join('');
+
+  const txts=['正在建立连接…','同步猎人档案…','载入属性矩阵…','校准任务系统…','连接完成。'];
+  const tEl=document.getElementById('bootTxt');
+  let i=0;
+  const tick=setInterval(()=>{
+    i++;
+    if(tEl && i<txts.length) tEl.textContent=txts[i];
+    if(i>=txts.length) clearInterval(tick);
+  },380);
+
+  function hide(){
+    const b=document.getElementById('boot');
+    if(!b||b.classList.contains('hide')) return;
+    b.classList.add('hide');
+    setTimeout(()=>{ if(b&&b.parentNode) b.parentNode.removeChild(b); }, 700);
+  }
+  setTimeout(hide, 2050);
+  window.addEventListener('load',()=>setTimeout(hide,300));
+})();
+
+/* ---------- 启动 ---------- */
+S=load();
+if(!S.mile) S.mile=Math.floor(lostKg()/0.5);
+if(typeof S.streak!=='number') S.streak=0;
+if(typeof S.bestStreak!=='number') S.bestStreak=0;
+if(S.tasksDay!==today()){ S.tasksDay=today(); S.tasks={}; S.bonusDone=false; }
+
+renderAll();
+renderMeals();
+renderTraining();
+renderOrderTips();
+renderReminders();
+renderChatChips();
+renderChat();
+
+// 首次进入：自动发放新手大礼包并展示
+const firstTime = !S.giftGot;
+if(firstTime) grantGift();
+save();
+renderAll();
+
+setView('status');
+if(firstTime) setTimeout(()=>{
+  toast('🎁 新手大礼包已入账，去「宝箱」页查看');
+}, 900);
+
+window.addEventListener('resize',()=>{drawChart()});
+window.addEventListener('orientationchange',()=>{setTimeout(()=>drawChart(),260)});
+
+checkMilestone();
+renderAll();
+
+// 定时刷新倒计时
+setInterval(()=>{
+  const d1=Math.max(0,daysBetween(today(),HOME_DATE));
+  const el=document.getElementById('cdDays');
+  if(el) el.textContent=d1;
+  renderReminders();
+},60000);
+</script>
+</body>
+</html>
